@@ -1,0 +1,9 @@
+plot_id,block,n_rate,yield,note
+P001,2,0,6.41,
+P002,3,0,6.4,
+P003,4,0,6.43,
+P004,1,0,6.92,
+P005,2,0,6.42,
+...,...,...,...,...
+P118,3,200,1.94,waterlogged after storm
+P203,4,200,2.31,waterlogged after storm

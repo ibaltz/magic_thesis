@@ -1,0 +1,17 @@
+# Preface {.unnumbered}
+
+This is not a real thesis. It is the **worked example** behind *The
+Reproducible Thesis* — a minimal Quarto book that follows every rule the guide
+teaches, small enough to read in ten minutes and real enough to pass the
+reproducibility drill.
+
+Every figure, table, and in-text statistic in this book is computed at render
+time from `data/raw/trials.csv`. To rebuild everything from raw data:
+
+```{.bash}
+Rscript run-all.R
+quarto render
+```
+
+If a number in the guide's website disagrees with a number in this book,
+something is broken — they are generated from the same pipeline.

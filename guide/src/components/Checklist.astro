@@ -1,0 +1,26 @@
+---
+/** Progress-tracked checklist; state persists in localStorage under the same
+ *  key the design prototype used ('rtg-checks', items keyed m1…/d1…). */
+interface Props {
+  prefix: string; // 'm' (milestones) or 'd' (first-week)
+  items: string[]; // HTML strings
+  note?: string;
+}
+const { prefix, items, note } = Astro.props;
+---
+
+<div class="checklist">
+  <div class="checklist__meter">
+    <span class="checklist__count">[0/{items.length}]</span>
+    <span class="checklist__bar"><span class="checklist__fill"></span></span>
+  </div>
+  {note && <p class="note">{note}</p>}
+  <div class="checklist__items">
+    {items.map((item, i) => (
+      <label>
+        <input type="checkbox" data-k={`${prefix}${i + 1}`} />
+        <span set:html={item} />
+      </label>
+    ))}
+  </div>
+</div>

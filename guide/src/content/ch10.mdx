@@ -1,0 +1,126 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import ConsoleOut from '../components/ConsoleOut.astro';
+import Checklist from '../components/Checklist.astro';
+import Tabs from '../components/Tabs.astro';
+
+<Chapter id="ch10" num="10" kicker="// chapter 10" title="The daily workflow, assembled">
+
+<div class="panel" aria-label="The daily loop: pull, write, commit, push" style="margin-top: 4px;">
+  <div class="panel__label">the daily loop · ~3 minutes of overhead</div>
+  <div class="flow">
+    <span class="flow__box">git pull</span>
+    <span aria-hidden="true" class="flow__sep flow__sep--teal">→</span>
+    <span class="flow__box flow__box--teal">quarto preview · write</span>
+    <span aria-hidden="true" class="flow__sep flow__sep--teal">→</span>
+    <span class="flow__box">git commit</span>
+    <span aria-hidden="true" class="flow__sep flow__sep--teal">→</span>
+    <span class="flow__box">git push</span>
+    <span aria-hidden="true" class="flow__sep">↺ tomorrow</span>
+  </div>
+</div>
+
+<Sub n="10.1">Starting a session (2 minutes)</Sub>
+
+- Open the RStudio project (`.Rproj` file; always work inside the project).
+- `git pull` if you work on multiple machines; otherwise skip.
+- `quarto preview` in the terminal; arrange preview beside editor.
+
+<Sub n="10.2">During the session</Sub>
+
+- Write prose and code in the `.qmd` files; watch the preview refresh.
+- New reference needed? Browser → Zotero connector click → it is already in `references.bib` → type `@` and autocomplete.
+- New number in the text? Inline code, never typed digits.
+- Heavy computation? Into a numbered script in `R/`, results saved to `data/processed/`.
+- About to try something risky? Commit first. Git makes experiments free.
+
+<Sub n="10.3">Ending a session (1 minute)</Sub>
+
+<Terminal title="terminal" code={`git add -A
+git commit -m "Draft discussion §4.2; add residual diagnostics figure"
+git push`} />
+
+Close the laptop. Everything (text, code, data pipeline, references, history) is in one folder, backed up off-site, and rebuildable with one command.
+
+<Sub n="10.4">Milestone checklist (drafts, submission)</Sub>
+
+<Checklist
+  prefix="m"
+  note="progress is saved in your browser"
+  items={[
+    '<code>quarto render</code> completes with no errors from a clean state',
+    'Reproducibility drill (§8.4) passes on a fresh clone',
+    '<code>renv::snapshot()</code> is current; <code>renv.lock</code> committed',
+    'No typed-by-hand statistics remain (search your <code>.qmd</code>s for suspicious digits)',
+    'Every figure/table is referenced in text at least once (<code>@fig-</code>, <code>@tbl-</code>)',
+    'Citation style <code>.csl</code> matches the requirement',
+    'Tag the version: <code>git tag -a submission-2027-03 -m "Submitted"</code> and <code>git push --tags</code>',
+    'Archive: export the rendered PDF <em>and</em> a zip of the tagged commit to university storage',
+  ]}
+/>
+
+<Sub n="10.5">When things break: the five-minute first-aid</Sub>
+
+Each failure below is real: the error shown is what your screen will actually say, and the fix is underneath it.
+
+<Tabs labels={['render fails', '@key?', 'LaTeX error', 'figure wrong in PDF', 'push rejected']}>
+  <div slot="panel-0">
+    <ConsoleOut title="quarto render · the error names file and chunk" text={`$ quarto render
+[4/6] chapters/03-results.qmd
+
+Quitting from lines 12-18 (03-results.qmd) [fig-yield]
+Error in ggplot(trials, aes(n_rate, yield)) :
+  object 'trials' not found
+Execution halted`} />
+
+    <p>**Read the error from the *top*.** Quarto names the file and chunk. Nine times out of ten it is a missing object (chunk order), a missing package (add to `renv`), or a typo in YAML (indentation matters). Here: the chunk that loads <code>trials</code> ran after the chunk that uses it.</p>
+  </div>
+  <div slot="panel-1">
+    <ConsoleOut title="rendered output · a citation didn't resolve" text={`Nitrogen losses dominate the budget (vankuelen1986?).
+
+WARNING: citeproc: reference 'vankuelen1986' not found`} />
+
+    <p>**Key mismatch.** Check the exact key in Zotero (BBT shows it in the item pane) against your text. Here it is a transposed vowel: <code>vankuelen</code> vs <code>vankeulen</code>. Confirm <code>references.bib</code> is the auto-exported one.</p>
+  </div>
+  <div slot="panel-2">
+    <ConsoleOut title="pdflatex · the log names the culprit" text={`! Undefined control sequence.
+l.847 \\celsius
+
+Error: LaTeX failed to compile Thesis.tex.
+See Thesis.log for more information.`} />
+
+    <p>**Render `--to html` to check whether content or LaTeX is at fault.** If HTML works, the problem is a LaTeX package or special character; the error log names it: here a <code>\celsius</code> macro that needs a package, or better, the plain-text <code>°C</code>.</p>
+  </div>
+  <div slot="panel-3">
+    <ConsoleOut title="the symptom · squashed axis labels, PDF only" text={`# HTML: figure looks fine.  PDF: labels overlap, points cramped.
+# PDF and HTML have different default figure sizes.
+
+#| label: fig-yield
+#| fig-width: 6.5      # <- set them explicitly; problem gone
+#| fig-height: 4`} />
+
+    <p>**Set chunk options `fig-width`/`fig-height` explicitly**; PDF and HTML have different defaults.</p>
+  </div>
+  <div slot="panel-4">
+    <ConsoleOut title="git push · rejected" text={`$ git push
+To github.com:you/thesis.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs
+
+$ git pull --rebase
+Successfully rebased and updated refs/heads/main.
+$ git push
+   f3a91c2..8be22d1  main -> main`} />
+
+    <p>**Almost always: pull first** (`git pull --rebase`), then push. You committed on another machine and forgot to pull here.</p>
+  </div>
+</Tabs>
+
+Every problem above has been solved publicly; searching the exact error message plus "quarto" finds the answer with unreasonable reliability. AI models can help a lot with this, use them but always try to understand what the solution does and why it was a problem to begin with!
+
+<blockquote class="pullquote">Spend the final month of your thesis improving arguments instead of hunting inconsistent numbers.</blockquote>
+
+<p>Set it up in week one. Your future self, mildly panicked in submission week, sends their thanks.</p>
+
+</Chapter>

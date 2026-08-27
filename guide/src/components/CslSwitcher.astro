@@ -1,0 +1,47 @@
+---
+/** Chapter 7's set piece: one line of YAML, the whole bibliography reformats.
+ *  The three reference lists are hand-formatted per style (CSL output is
+ *  deterministic and data-independent) for the two works in references.bib. */
+import Tabs from './Tabs.astro';
+import Terminal from './Terminal.astro';
+import PaperPage from './PaperPage.astro';
+---
+
+<Tabs labels={['csl: apa.csl', 'csl: vancouver.csl', 'csl: nature.csl']}>
+  <div slot="panel-0">
+    <div class="example">
+      <Terminal title="_quarto.yml" copy={false} code={`csl: apa.csl`} />
+      <div class="outpane">
+        <div class="outpane__bar">the bibliography reformats</div>
+        <div class="outpane__body reflist">
+          <p>Sylvester-Bradley, R., &amp; Kindred, D. R. (2009). Analysing nitrogen responses of cereals to prioritize routes to the improvement of nitrogen use efficiency. <em>Journal of Experimental Botany</em>, <em>60</em>(7), 1939–1951. https://doi.org/10.1093/jxb/erp116</p>
+          <p>Van Keulen, H., &amp; Wolf, J. (Eds.). (1986). <em>Modelling of agricultural production: Weather, soils and crops</em>. Pudoc.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div slot="panel-1">
+    <div class="example">
+      <Terminal title="_quarto.yml" copy={false} code={`csl: vancouver.csl`} />
+      <div class="outpane">
+        <div class="outpane__bar">the bibliography reformats</div>
+        <div class="outpane__body reflist reflist--numbered">
+          <p>1. van Keulen H, Wolf J, editors. Modelling of agricultural production: weather, soils and crops. Wageningen: Pudoc; 1986.</p>
+          <p>2. Sylvester-Bradley R, Kindred DR. Analysing nitrogen responses of cereals to prioritize routes to the improvement of nitrogen use efficiency. J Exp Bot. 2009;60(7):1939–51.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div slot="panel-2">
+    <div class="example">
+      <Terminal title="_quarto.yml" copy={false} code={`csl: nature.csl`} />
+      <div class="outpane">
+        <div class="outpane__bar">the bibliography reformats</div>
+        <div class="outpane__body reflist reflist--numbered">
+          <p>1. van Keulen, H. &amp; Wolf, J. (eds.) <em>Modelling of Agricultural Production: Weather, Soils and Crops</em> (Pudoc, 1986).</p>
+          <p>2. Sylvester-Bradley, R. &amp; Kindred, D. R. Analysing nitrogen responses of cereals to prioritize routes to the improvement of nitrogen use efficiency. <em>J. Exp. Bot.</em> <strong>60</strong>, 1939–1951 (2009).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</Tabs>

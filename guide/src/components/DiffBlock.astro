@@ -1,0 +1,28 @@
+---
+/** A git-diff transcript with +/−/@@ lines coloured at build time. */
+interface Props {
+  title?: string;
+  diff: string;
+}
+const { title = 'git diff', diff } = Astro.props;
+
+const classFor = (line: string) => {
+  if (line.startsWith('+++') || line.startsWith('---')) return 'dim';
+  if (line.startsWith('@@')) return 'diff-hunk';
+  if (line.startsWith('+')) return 'diff-add';
+  if (line.startsWith('-')) return 'diff-del';
+  if (line.startsWith('$') || line.startsWith('diff ')) return 'dim';
+  return '';
+};
+const lines = diff.replace(/\s+$/, '').split('\n');
+---
+
+<div class="term" data-cb>
+  <div class="term__bar">
+    <span class="term__dot"></span><span class="term__dot"></span><span class="term__dot"></span>
+    <span class="term__title">{title}</span>
+  </div>
+  <pre><code>{lines.map((l, i) => (
+    <Fragment>{i > 0 ? '\n' : ''}<span class={classFor(l)}>{l}</span></Fragment>
+  ))}</code></pre>
+</div>

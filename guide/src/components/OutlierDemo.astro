@@ -1,0 +1,70 @@
+---
+/** Chapter 1's set piece: flip "exclude the two waterlogged plots" and watch
+ *  the figure, the ANOVA table, and the prose statistics update together,
+ *  the entire guide in one interaction. Both states are pre-rendered by the
+ *  pipeline in thesis-template; no analysis happens in the browser.
+ */
+import stats from '../generated/stats.json';
+import figAll from '../generated/figures/fig-yield.svg?raw';
+import figClean from '../generated/figures/fig-yield-clean.svg?raw';
+import tblAll from '../generated/tables/tbl-anova.html?raw';
+import tblClean from '../generated/tables/tbl-anova-clean.html?raw';
+import FigureOut from './FigureOut.astro';
+import ResultTable from './ResultTable.astro';
+
+const a = stats.all;
+const c = stats.clean;
+const authoritative = stats.provenance?.authoritative;
+---
+
+<div class="odemo" data-outlier data-state="all">
+  <div class="odemo__bar">
+    <span class="odemo__label">live demo · quarto render</span>
+    <span class="odemo__cmd"><span class="p">$</span> quarto render</span>
+    <label class="odemo__toggle">
+      <input type="checkbox" data-outlier-toggle />
+      exclude the two waterlogged plots
+    </label>
+  </div>
+  <div class="odemo__stage">
+    <div class="odemo__col">
+      <div class="odemo__colhead">@fig-yield · rebuilt</div>
+      <div data-when="all"><FigureOut svg={figAll} label="Figure 3.2" caption="Grain yield by nitrogen rate: treatment means with 95% confidence intervals." /></div>
+      <div data-when="clean"><FigureOut svg={figClean} label="Figure 3.2" caption="Grain yield by nitrogen rate (waterlogged plots excluded)." /></div>
+    </div>
+    <div class="odemo__col">
+      <div class="odemo__colhead">@tbl-anova + the prose · rebuilt</div>
+      <div data-when="all"><ResultTable html={tblAll} label="Table 3.1" caption="ANOVA for grain yield." /></div>
+      <div data-when="clean"><ResultTable html={tblClean} label="Table 3.1" caption="ANOVA for grain yield." /></div>
+      <div data-when="all">
+        <p class="odemo__prose">
+          Mean grain yield was <span class="inline-stat">{a.mean_yield}</span>&thinsp;t/ha
+          (n&nbsp;=&nbsp;<span class="inline-stat">{a.n}</span>). The model explained
+          <span class="inline-stat">{Math.round(a.r2 * 100)}%</span> of the variance
+          (F&nbsp;=&nbsp;<span class="inline-stat">{a.f_stat}</span>,
+          p&nbsp;<span class="inline-stat">{a.p_value}</span>).
+        </p>
+      </div>
+      <div data-when="clean">
+        <p class="odemo__prose">
+          Mean grain yield was <span class="inline-stat">{c.mean_yield}</span>&thinsp;t/ha
+          (n&nbsp;=&nbsp;<span class="inline-stat">{c.n}</span>). The model explained
+          <span class="inline-stat">{Math.round(c.r2 * 100)}%</span> of the variance
+          (F&nbsp;=&nbsp;<span class="inline-stat">{c.f_stat}</span>,
+          p&nbsp;<span class="inline-stat">{c.p_value}</span>).
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="odemo__foot">
+    In the conventional workflow this change is a week of re-pasting. Here it is
+    one line in <code>R/00-clean-data.R</code> and one render: figure, table, and
+    every in-text number move together, because they are computed from the same
+    data at build time.
+    <span class="provenance">
+      {authoritative
+        ? <Fragment><span class="ok">●</span> outputs rebuilt from raw data by CI</Fragment>
+        : <Fragment><span class="pending">●</span> placeholder outputs: CI replaces these with the R-rendered originals on first run</Fragment>}
+    </span>
+  </div>
+</div>

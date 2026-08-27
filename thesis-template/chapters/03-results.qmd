@@ -1,0 +1,72 @@
+# Results {#sec-results}
+
+```{r}
+#| label: setup
+#| include: false
+library(here)
+library(ggplot2)
+source(here("R", "functions.R"))
+trials <- load_trials()
+fit_all <- readRDS(here("data", "processed", "fit_all.rds"))
+a <- anova(fit_all)
+means <- treatment_means(fit_all, trials)
+```
+
+## Yield response to nitrogen
+
+Mean grain yield across all plots was
+`{r} round(mean(trials$yield), 1)` t/ha
+(n = `{r} nrow(trials)`, SD = `{r} round(sd(trials$yield), 2)`).
+Nitrogen rate had a strong effect on yield
+(F~`{r} a["n_rate_f", "Df"]`,`{r} a["Residuals", "Df"]`~ =
+`{r} round(a["n_rate_f", "F value"], 1)`,
+p `{r} fmt_p(a["n_rate_f", "Pr(>F)"])`), while blocks accounted for
+negligible variation
+(F~`{r} a["block", "Df"]`,`{r} a["Residuals", "Df"]`~ =
+`{r} round(a["block", "F value"], 2)`,
+p = `{r} fmt_p(a["block", "Pr(>F)"])`); see @tbl-anova.
+
+Mean yield rose from `{r} round(means$yield[means$n_rate == 0], 2)` t/ha with
+no nitrogen to `{r} round(means$yield[means$n_rate == 150], 2)` t/ha at
+150 kg/ha, and did not increase further at 200 kg/ha
+(`{r} round(means$yield[means$n_rate == 200], 2)` t/ha) — the saturating
+response expected of a nitrogen-limited production level [@vankeulen1986]
+(@fig-yield).
+
+```{r}
+#| label: fig-yield
+#| fig-cap: "Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals."
+ggplot(trials, aes(n_rate, yield)) +
+  geom_point(position = position_nudge(x = -7),
+             colour = INK, alpha = 0.28, size = 1.6) +
+  geom_line(data = means, aes(n_rate, yield), colour = TEAL,
+            linewidth = 0.6, linetype = "22",
+            position = position_nudge(x = 7)) +
+  geom_errorbar(data = means,
+                aes(n_rate, y = yield,
+                    ymin = yield - 1.96 * se, ymax = yield + 1.96 * se),
+                inherit.aes = FALSE, width = 8, colour = TEAL,
+                linewidth = 0.65, position = position_nudge(x = 7)) +
+  geom_point(data = means, aes(n_rate, yield), colour = TEAL, size = 2.4,
+             position = position_nudge(x = 7)) +
+  scale_x_continuous(breaks = c(0, 50, 100, 150, 200)) +
+  labs(
+    x = expression(Nitrogen ~ rate ~ (kg ~ ha^-1)),
+    y = expression(Grain ~ yield ~ (t ~ ha^-1))
+  ) +
+  theme_thesis()
+```
+
+The model explained `{r} round(summary(fit_all)$r.squared * 100)`% of the
+variance in yield (@tbl-anova).
+
+```{r}
+#| label: tbl-anova
+#| tbl-cap: "Analysis of variance for grain yield: randomised complete block design with nitrogen rate as a five-level factor."
+tab <- broom::tidy(a)
+tab$term <- sub("n_rate_f", "n_rate", tab$term, fixed = TRUE)
+tab$p.value <- ifelse(is.na(tab$p.value), "", fmt_p(tab$p.value))
+knitr::kable(tab, digits = 3, col.names = c(
+  "Term", "df", "Sum Sq", "Mean Sq", "F value", "Pr(>F)"
+))
+```

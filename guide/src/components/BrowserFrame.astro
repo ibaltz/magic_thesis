@@ -1,0 +1,17 @@
+---
+/** Minimal browser chrome for the HTML render in Chapter 6's format tabs. */
+interface Props {
+  url?: string;
+}
+const { url = 'localhost:4200 · quarto preview' } = Astro.props;
+---
+
+<div class="wframe">
+  <div class="wframe__bar wframe__bar--browser">
+    <span class="wframe__dot"></span><span class="wframe__dot"></span><span class="wframe__dot"></span>
+    <span class="wframe__url">{url}</span>
+  </div>
+  <div class="wframe__stage">
+    <div class="paper"><slot /></div>
+  </div>
+</div>

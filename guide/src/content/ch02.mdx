@@ -1,0 +1,94 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import Example from '../components/Example.astro';
+import OutPane from '../components/OutPane.astro';
+import PaperPage from '../components/PaperPage.astro';
+
+<Chapter id="ch2" num="02" kicker="// chapter 02" title="Installing the toolkit (one hour, once)">
+
+Install in this order. Everything is free and runs on Windows, macOS, and Linux.
+
+<Sub n="2.1">R and an editor</Sub>
+
+**R.** Download from [cran.r-project.org](https://cran.r-project.org); accept defaults. **RStudio Desktop.** From [posit.co](https://posit.co/download/rstudio-desktop/). RStudio has the smoothest Quarto integration and is assumed here (Positron and VS Code also work; the workflow is identical). Open RStudio once so it detects your R installation.
+
+<Sub n="2.2">Quarto</Sub>
+
+Download from [quarto.org](https://quarto.org/docs/get-started/) and install. Verify it: open RStudio, click the **Terminal** tab, and type:
+
+<Example>
+  <div slot="source">
+    <Terminal title="terminal" code={`quarto --version
+quarto install tinytex`} />
+  </div>
+  <OutPane slot="output" label="the terminal answers">
+    <div style="font-family: var(--font-mono); font-size: 13px; line-height: 2;">
+      <div><span style="color: var(--teal);">&#36;</span> quarto --version</div>
+      <div>1.6.43</div>
+      <div><span style="color: var(--teal);">&#36;</span> quarto install tinytex</div>
+      <div>[✓] Installing TinyTeX v2025.04</div>
+      <div>[✓] Default repository: ctan</div>
+    </div>
+  </OutPane>
+</Example>
+
+If a version number appears, you are done. The second command installs TinyTeX, a small (~150 MB) LaTeX distribution Quarto manages for you and uses to build PDFs. You never interact with LaTeX directly unless you want to.
+
+<Sub n="2.3">Git</Sub>
+
+**Windows:** install from [git-scm.com](https://git-scm.com), accept defaults (yes, all fifteen screens of them). **macOS:** in Terminal, type `git --version`; if missing, macOS offers to install it. **Linux:** `sudo apt install git` or your distribution's equivalent. Then introduce yourself to Git, in the RStudio Terminal:
+
+<Terminal title="terminal" code={`git config --global user.name "Your Name"
+git config --global user.email "you@university.edu"
+git config --global init.defaultBranch main`} />
+
+Use the same email you will use for GitHub.
+
+<Sub n="2.4">GitHub account</Sub>
+
+Create a free account at [github.com](https://github.com). Students get free private repositories, and the Student Developer Pack adds extras. Your thesis will live in a **private** repository: nobody sees it unless you invite them. The cleanest way to connect RStudio to GitHub is the `usethis` package. In the R Console:
+
+<Terminal title="R console" code={`install.packages("usethis")
+usethis::create_github_token()   # opens browser; create token, copy it
+gitcreds::gitcreds_set()          # paste the token when asked`} />
+
+That token is a password RStudio uses on your behalf. You do this once per computer.
+
+<Sub n="2.5">Zotero and Better BibTeX</Sub>
+
+Two installs from [zotero.org](https://www.zotero.org): the **Zotero** desktop app, and the **browser connector** for your browser (the site offers both). Then one Zotero plugin, **Better BibTeX**: download the `.xpi` from [retorque.re](https://retorque.re/zotero-better-bibtex/), and in Zotero use *Tools → Plugins → gear icon → Install Plugin From File*. Better BibTeX is the bridge between Zotero and Quarto; [Chapter 7](#ch7) configures it.
+
+<Sub n="2.6">Let's test it!</Sub>
+
+In RStudio: *File → New File → Quarto Document*, keep defaults, save it anywhere as `test.qmd`, and click **Render**. If a document like this opens in the viewer, your toolkit works:
+
+<Example>
+  <div slot="source">
+    <Terminal title="test.qmd" code={`---
+title: "test"
+format: html
+---
+
+## Quarto
+
+Quarto enables you to weave together
+content and executable code.
+
+\`\`\`{r}
+2 * 2
+\`\`\``} />
+  </div>
+  <OutPane slot="output" label="rendered">
+    <PaperPage inPane={true}>
+      <h1>test</h1>
+      <h2>Quarto</h2>
+      <p>Quarto enables you to combine content and executable code.</p>
+      <p><code>[1] 4</code></p>
+    </PaperPage>
+  </OutPane>
+</Example>
+
+Delete the test file and move on.
+
+</Chapter>

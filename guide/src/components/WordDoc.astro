@@ -1,0 +1,38 @@
+---
+/** Word-window chrome with a Track-Changes document and margin comments;
+ *  Chapter 9's rendered .docx as the supervisor sends it back.
+ *  Body goes in the default slot; comments via the `comments` prop. */
+interface Comment {
+  author: string;
+  text: string;
+}
+interface Props {
+  title?: string;
+  comments?: Comment[];
+}
+const { title = '03-results.docx · Word', comments = [] } = Astro.props;
+---
+
+<div class="wframe">
+  <div class="wframe__bar">
+    <span class="wframe__dot"></span><span class="wframe__dot"></span><span class="wframe__dot"></span>
+    <span class="wframe__title">{title}</span>
+    <span>Review</span>
+  </div>
+  <div class="wframe__ribbon">
+    <span>Home</span><span>Insert</span><span class="on">Review · Track Changes: On</span><span>View</span>
+  </div>
+  <div class="wframe__stage">
+    <div class="paper"><slot /></div>
+    {comments.length > 0 && (
+      <div class="wframe__margin">
+        {comments.map((c) => (
+          <div class="wcomment">
+            <span class="wcomment__author">{c.author}</span>
+            {c.text}
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</div>

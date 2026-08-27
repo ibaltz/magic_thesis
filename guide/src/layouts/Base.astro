@@ -1,0 +1,154 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = 'Magic Thesis: a field guide for R, Git, Quarto & Zotero',
+  description =
+    'A complete, battle-tested workflow for a reproducible MSc or PhD thesis, with every figure, table, and statistic regenerated from raw data with a single command.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <div class="brandbar">
+      <span class="brandbar__who">
+        <span class="brandbar__name">Ioannis Baltzakis</span>
+        <span class="brandbar__sep" aria-hidden="true">·</span>
+        <span class="brandbar__biz"><span class="brandbar__r">R</span>&nbsp;Academy</span>
+      </span>
+      <span class="brandbar__tag">reproducible research workflows &amp; training</span>
+    </div>
+
+    <nav class="nav" aria-label="Site">
+      <span class="nav__brand"><span>~/</span>magic-thesis</span>
+      <a class="nav__link" href="#contents">contents</a>
+      <a class="nav__link" href="#ch2">setup</a>
+      <a class="nav__link" href="#apx">templates</a>
+      <a class="nav__link" href="#apx-d">checklist</a>
+      <a class="nav__link" href="https://github.com/ibaltz/magic_thesis" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav__cta" href="#ch1">start →</a>
+    </nav>
+
+    <div class="wrap">
+      <slot />
+    </div>
+
+    <button type="button" class="backtotop" id="backtotop">↑ top</button>
+
+    <script>
+      // Reading progress + back-to-top
+      const progress = document.getElementById('progress');
+      const topBtn = document.getElementById('backtotop');
+      const onScroll = () => {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        if (progress)
+          progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+        topBtn?.classList.toggle('show', h.scrollTop > 700);
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+      topBtn?.addEventListener('click', () =>
+        scrollTo({ top: 0, behavior: 'smooth' })
+      );
+
+      // Copy buttons (delegated): copy the nearest code block's text
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement)?.closest?.(
+          '[data-copy]'
+        ) as HTMLButtonElement | null;
+        if (!btn) return;
+        const box = btn.closest('[data-cb]');
+        const code = box?.querySelector('pre');
+        if (code && navigator.clipboard)
+          navigator.clipboard.writeText(code.innerText);
+        btn.textContent = 'copied ✓';
+        clearTimeout((btn as any)._t);
+        (btn as any)._t = setTimeout(() => {
+          btn.textContent = 'copy';
+        }, 1500);
+      });
+
+      // Checklists: persist in localStorage (same key as the design prototype)
+      const KEY = 'rtg-checks';
+      const load = (): Record<string, boolean> => {
+        try {
+          return JSON.parse(localStorage.getItem(KEY) || '{}');
+        } catch {
+          return {};
+        }
+      };
+      const refresh = (list: Element) => {
+        const boxes = list.querySelectorAll<HTMLInputElement>('input[data-k]');
+        const done = [...boxes].filter((b) => b.checked).length;
+        const count = list.querySelector('.checklist__count');
+        const fill = list.querySelector<HTMLElement>('.checklist__fill');
+        if (count) count.textContent = `[${done}/${boxes.length}]`;
+        if (fill) fill.style.width = `${Math.round((done / boxes.length) * 100)}%`;
+      };
+      const saved = load();
+      document.querySelectorAll('.checklist').forEach((list) => {
+        list.querySelectorAll<HTMLInputElement>('input[data-k]').forEach((b) => {
+          b.checked = !!saved[b.dataset.k!];
+        });
+        refresh(list);
+      });
+      document.addEventListener('change', (e) => {
+        const box = e.target as HTMLInputElement;
+        if (!box?.matches?.('input[data-k]')) return;
+        const state = load();
+        state[box.dataset.k!] = box.checked;
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch {}
+        const list = box.closest('.checklist');
+        if (list) refresh(list);
+      });
+
+      // Tabs (delegated)
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement)?.closest?.(
+          '[data-tab-btn]'
+        ) as HTMLElement | null;
+        if (!btn) return;
+        const tabs = btn.closest('[data-tabs]');
+        if (!tabs) return;
+        const idx = btn.dataset.tabBtn;
+        tabs.querySelectorAll<HTMLElement>('[data-tab-btn]').forEach((b) => {
+          b.setAttribute('aria-selected', String(b.dataset.tabBtn === idx));
+        });
+        tabs.querySelectorAll<HTMLElement>('[data-tab-panel]').forEach((p) => {
+          p.hidden = p.dataset.tabPanel !== idx;
+        });
+      });
+
+      // Outlier re-render demo
+      document.addEventListener('change', (e) => {
+        const t = e.target as HTMLInputElement;
+        if (!t?.matches?.('[data-outlier-toggle]')) return;
+        const demo = t.closest<HTMLElement>('[data-outlier]');
+        if (demo) demo.dataset.state = t.checked ? 'clean' : 'all';
+      });
+    </script>
+  </body>
+</html>

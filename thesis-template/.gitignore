@@ -1,0 +1,31 @@
+# The guide's own Appendix B template, applied to the demo.
+# (data/ IS tracked here — it is small, simulated, and unrestricted.)
+
+# R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# renv library (lockfile IS tracked)
+renv/library/
+renv/staging/
+
+# Quarto build artifacts
+/.quarto/
+_book/
+*_files/
+_freeze/
+
+# Rule 3: outputs are disposable. Everything here is rebuilt by run-all.R in
+# seconds, and committing it produced a churning binary diff on every CI run.
+data/processed/
+
+# LaTeX intermediates
+*.aux
+*.log
+*.toc
+
+# OS noise
+.DS_Store
+Thumbs.db

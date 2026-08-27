@@ -1,0 +1,34 @@
+---
+/** PDF-viewer chrome; used for rendered-PDF output and Chapter 9's annotated
+ *  review copy. Annotations (optional) sit in the margin like sticky notes. */
+interface Annot {
+  author: string;
+  text: string;
+}
+interface Props {
+  title?: string;
+  annotations?: Annot[];
+}
+const { title = 'Thesis.pdf', annotations = [] } = Astro.props;
+---
+
+<div class="wframe">
+  <div class="wframe__bar wframe__bar--pdf">
+    <span class="wframe__dot"></span><span class="wframe__dot"></span><span class="wframe__dot"></span>
+    <span class="wframe__title">{title}</span>
+    <span>⤓</span>
+  </div>
+  <div class="wframe__stage">
+    <div class="paper"><slot /></div>
+    {annotations.length > 0 && (
+      <div class="wframe__margin">
+        {annotations.map((a) => (
+          <div class="wcomment pdf-annot">
+            <span class="wcomment__author">{a.author}</span>
+            {a.text}
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</div>

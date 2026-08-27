@@ -1,0 +1,19 @@
+---
+/** Terminal window showing program OUTPUT (a transcript) rather than input;
+ *  same chrome as Terminal, no copy button by default. */
+interface Props {
+  title?: string;
+  text: string;
+  copy?: boolean;
+}
+const { title = 'output', text, copy = false } = Astro.props;
+---
+
+<div class="term" data-cb>
+  <div class="term__bar">
+    <span class="term__dot"></span><span class="term__dot"></span><span class="term__dot"></span>
+    <span class="term__title">{title}</span>
+    {copy && <button type="button" class="term__copy" data-copy>copy</button>}
+  </div>
+  <pre><code>{text.replace(/\s+$/, '')}</code></pre>
+</div>

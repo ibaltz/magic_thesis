@@ -1,0 +1,26 @@
+---
+/** A generated figure (raw SVG injected inline so it inherits the page's
+ *  webfonts) with its numbered caption, as it appears in the rendered thesis. */
+interface Props {
+  svg: string;
+  label?: string; // e.g. "Figure 3.2"
+  caption?: string;
+}
+const { svg, label, caption } = Astro.props;
+---
+
+<figure class="paperfig">
+  <Fragment set:html={svg} />
+  {caption && (
+    <figcaption>
+      {label && <span class="figlabel">{label}: </span>}{caption}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .paperfig :global(svg) {
+    max-width: 100%;
+    height: auto;
+  }
+</style>

@@ -1,0 +1,53 @@
+import Chapter from '../components/Chapter.astro';
+import Terminal from '../components/Terminal.astro';
+
+<Chapter id="template" kicker="// start here" title="Get the template: this is a working thesis to start writing in">
+
+Everything this guide teaches already exists as files you can copy. This site
+is built from a repository that contains a **complete, working thesis
+project**, the same one every example on this page is computed from. Instead
+of creating the structure by hand, use the provided Magic Thesis template.
+
+**If you haven't met Git yet** (it's coming in [Chapter 4](#ch4)), download
+the repository as a ZIP, with no account and no tools:
+[**Download the ZIP**](https://github.com/ibaltz/magic_thesis/archive/refs/heads/main.zip),
+then unzip it anywhere.
+
+**If you have Git installed** (you do, after [Chapter 2](#ch2)), in the
+RStudio Terminal:
+
+<Terminal title="terminal" code={`git clone https://github.com/ibaltz/magic_thesis.git`} />
+
+Then, either way:
+
+- **Take the template, ignore the rest.** The folder `thesis-template/`
+  is your starting thesis. Copy it somewhere convenient and rename it after
+  your project (e.g. `my-thesis/`). The rest of the repository builds this
+  website, and you don't need it.
+- **Make it an RStudio project.** *File → New Project → Existing Directory* →
+  select your folder. From now on, always open your thesis by double-clicking
+  the `.Rproj` file this creates.
+- **Install the packages it uses,** in the R console:
+
+<Terminal title="R console" code={`install.packages(readLines("DEPENDENCIES"))`} />
+
+- **Render it before changing anything.** In the RStudio Terminal, run
+  `quarto render`, then open `_book/index.html`. You should see the demo
+  thesis, identical to [the end result](https://ibaltz.github.io/magic_thesis/thesis/)
+  this site showcases. If you do, your machine is proven to work. Every
+  problem from here on is a change *you* made, which is exactly the
+  debugging position you want to be in.
+- **Make it yours.** Your data goes in `data/raw/`, your chapters in
+  `chapters/`, your title in `_quarto.yml`; adapt the scripts in `R/` and
+  delete `R/02-export-site-artifacts.R` (it only feeds this website's
+  examples). Then make the folder *your own* repository with
+  `usethis::use_git()` and `usethis::use_github(private = TRUE)`, exactly as
+  [Chapter 4](#ch4) teaches. Don't keep writing inside the guide's cloned
+  repository: your thesis deserves its own history, and a **private** one.
+
+The chapters that follow explain every rule the template already obeys:
+sacred raw data ([Ch. 3](#ch3)), save points ([Ch. 4](#ch4)), prose and code
+in one file ([Ch. 5](#ch5)), the book machinery ([Ch. 6](#ch6)), and
+self-managing citations ([Ch. 7](#ch7)).
+
+</Chapter>

@@ -1,0 +1,98 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import Example from '../components/Example.astro';
+import OutPane from '../components/OutPane.astro';
+import PaperPage from '../components/PaperPage.astro';
+import Tabs from '../components/Tabs.astro';
+import WordDoc from '../components/WordDoc.astro';
+import PdfFrame from '../components/PdfFrame.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
+import FigureOut from '../components/FigureOut.astro';
+import figYield from '../generated/figures/fig-yield.svg?raw';
+
+<Chapter id="ch6" num="06" kicker="// chapter 06" title="Your thesis as a Quarto book">
+
+A thesis is too long for one file. Quarto's **book** format stitches chapter files into one document with a table of contents, consistent numbering, and one bibliography. Create the skeleton with `quarto create project book thesis`, or in RStudio: *File → New Project → New Directory → Quarto Book*. You get a working example immediately; render it before touching anything, so you know your baseline works. (Or skip the blank skeleton entirely: [this guide's template](#template) is a finished book with the folder structure, pipeline, and citations already wired.)
+
+<Sub n="6.2">`_quarto.yml`: the control panel</Sub>
+
+This one file configures the entire thesis. A complete, annotated version is in [Appendix C](#apx-c); the essential parts:
+
+<Terminal title="_quarto.yml" code={`project:
+  type: book
+
+book:
+  title: "Nitrogen response of winter wheat"
+  author: "Your Name"
+  date: today
+  chapters:
+    - index.qmd
+    - chapters/01-introduction.qmd
+    - chapters/02-methods.qmd
+    - chapters/03-results.qmd
+    - chapters/04-discussion.qmd
+    - references.qmd
+
+bibliography: references.bib
+csl: apa.csl
+
+execute:
+  echo: false        # thesis readers see results, not code
+  warning: false
+  freeze: auto       # only re-run chapters whose code changed
+
+format:
+  pdf:
+    documentclass: scrbook
+    toc: true
+    number-sections: true
+    papersize: a4
+    geometry:
+      - margin=25mm
+  docx:
+    toc: true
+    number-sections: true`} />
+
+Two settings deserve emphasis. **`freeze: auto`** caches chapter results and re-executes only chapters whose code changed. Without it, rendering re-runs every model in the thesis each time you fix a comma; with it, a text-only edit renders in seconds. And **both `pdf` and `docx` formats** are declared from day one, because [Chapter 9](#ch9) (supervisors) depends on the Word route always working.
+
+One source, three outputs: the same results section rendered to each declared format:
+
+<Tabs labels={['quarto render --to pdf', '--to docx', '--to html']}>
+  <div slot="panel-0">
+    <PdfFrame title="_book/Thesis.pdf · page 47 of 183">
+      <div class="paper__meta"><span>3 · Results</span><span>47</span></div>
+      <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
+      <p>Grain yield increased with nitrogen rate up to 150 kg/ha (Figure&nbsp;3.2), consistent with Van Keulen (1986).</p>
+      <FigureOut svg={figYield} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
+    </PdfFrame>
+  </div>
+  <div slot="panel-1">
+    <WordDoc title="_book/Thesis.docx · Word" comments={[]}>
+      <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
+      <p>Grain yield increased with nitrogen rate up to 150 kg/ha (Figure&nbsp;3.2), consistent with Van Keulen (1986).</p>
+      <FigureOut svg={figYield} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
+    </WordDoc>
+  </div>
+  <div slot="panel-2">
+    <BrowserFrame url="localhost:4200/chapters/03-results.html">
+      <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
+      <p>Grain yield increased with nitrogen rate up to 150 kg/ha (Figure&nbsp;3.2), consistent with Van Keulen (1986).</p>
+      <FigureOut svg={figYield} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
+    </BrowserFrame>
+  </div>
+</Tabs>
+
+<Sub n="6.3">Rendering</Sub>
+
+`quarto render` builds everything, all formats. `quarto preview` is the writing mode: a live preview that refreshes as you save: browser on one screen, editor on the other, thesis rebuilding as you type.
+
+<Sub n="6.4">University formatting requirements</Sub>
+
+- **Check for an existing template.** Search "quarto thesis template &lt;your university&gt;". Many exist (e.g. the `quarto-thesis` extension collection). Installing one is `quarto use template <repo>`.
+- **Adjust `_quarto.yml`.** Margins, font size, spacing, and paper size are all YAML options (`geometry`, `fontsize`, `linestretch`, `papersize`), which covers most requirement lists.
+- **`include-in-header` for special LaTeX** (custom title pages, committee pages). Keep such LaTeX in a separate `preamble.tex` and include it from YAML, so your chapters stay clean.
+
+Do this configuration in week one with dummy text, not in submission week.
+
+</Chapter>

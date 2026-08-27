@@ -1,0 +1,34 @@
+---
+/** Chapter shell: ghost number, mono kicker, heading. */
+interface Props {
+  id: string;
+  num?: string; // "01".."10"; omitted for appendices
+  kicker: string; // "// chapter 01" or "// appendix A"
+  title: string;
+  gold?: boolean; // appendix accent
+  variant?: 'chapter' | 'apx-first' | 'apx' | 'apx-last';
+  headingId?: string; // optional extra anchor on the h2 (e.g. apx-a)
+}
+const {
+  id,
+  num,
+  kicker,
+  title,
+  gold = false,
+  variant = 'chapter',
+  headingId,
+} = Astro.props;
+const cls = {
+  chapter: 'chapter',
+  'apx-first': 'chapter chapter--apx-first',
+  apx: 'chapter chapter--apx',
+  'apx-last': 'chapter chapter--apx-last',
+}[variant];
+---
+
+<section {id} class={cls}>
+  {num && <span aria-hidden="true" class="chapter__ghost">{num}</span>}
+  <span class:list={['chapter__kicker', { 'chapter__kicker--gold': gold }]}>{kicker}</span>
+  <h2 id={headingId} set:html={title} />
+  <slot />
+</section>

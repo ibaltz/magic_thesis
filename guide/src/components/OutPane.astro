@@ -1,0 +1,12 @@
+---
+/** The light "rendered output" pane used inside <Example>. */
+interface Props {
+  label?: string;
+}
+const { label = 'the render prints' } = Astro.props;
+---
+
+<div class="outpane">
+  <div class="outpane__bar">{label}</div>
+  <div class="outpane__body"><slot /></div>
+</div>

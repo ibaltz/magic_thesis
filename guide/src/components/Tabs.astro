@@ -1,0 +1,54 @@
+---
+/** Tab strip. Provide one child per label with slot="panel-0" … "panel-4"
+ *  (up to five tabs). Behaviour is delegated JS in the layout; the first tab
+ *  starts active. Slot names are unrolled because Astro requires them static. */
+interface Props {
+  labels: string[];
+}
+const { labels } = Astro.props;
+const uid = `tabs-${Math.random().toString(36).slice(2, 8)}`;
+const has = (i: number) => i < labels.length;
+---
+
+<div class="tabs" data-tabs>
+  <div class="tabs__bar" role="tablist">
+    {labels.map((label, i) => (
+      <button
+        type="button"
+        class="tabs__btn"
+        role="tab"
+        id={`${uid}-tab-${i}`}
+        aria-controls={`${uid}-panel-${i}`}
+        data-tab-btn={String(i)}
+        aria-selected={i === 0 ? 'true' : 'false'}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+  {has(0) && (
+    <div class="tabs__panel" role="tabpanel" id={`${uid}-panel-0`} aria-labelledby={`${uid}-tab-0`} data-tab-panel="0">
+      <slot name="panel-0" />
+    </div>
+  )}
+  {has(1) && (
+    <div class="tabs__panel" role="tabpanel" id={`${uid}-panel-1`} aria-labelledby={`${uid}-tab-1`} data-tab-panel="1" hidden>
+      <slot name="panel-1" />
+    </div>
+  )}
+  {has(2) && (
+    <div class="tabs__panel" role="tabpanel" id={`${uid}-panel-2`} aria-labelledby={`${uid}-tab-2`} data-tab-panel="2" hidden>
+      <slot name="panel-2" />
+    </div>
+  )}
+  {has(3) && (
+    <div class="tabs__panel" role="tabpanel" id={`${uid}-panel-3`} aria-labelledby={`${uid}-tab-3`} data-tab-panel="3" hidden>
+      <slot name="panel-3" />
+    </div>
+  )}
+  {has(4) && (
+    <div class="tabs__panel" role="tabpanel" id={`${uid}-panel-4`} aria-labelledby={`${uid}-tab-4`} data-tab-panel="4" hidden>
+      <slot name="panel-4" />
+    </div>
+  )}
+</div>

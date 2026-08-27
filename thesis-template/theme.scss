@@ -1,0 +1,21 @@
+/*-- scss:defaults --*/
+// Serif body + restrained accents, so the web version of the demo thesis
+// reads like the document it is, and matches the guide site's palette.
+$font-family-sans-serif: "Source Serif 4", Georgia, serif;
+$link-color: #0f766e;
+$font-size-root: 17px;
+
+/*-- scss:rules --*/
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@600;700&display=swap");
+
+h1, h2, h3, h4,
+.sidebar-title,
+.quarto-title-banner .title {
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.sidebar nav[role="doc-toc"],
+#quarto-sidebar {
+  font-size: 0.88rem;
+}

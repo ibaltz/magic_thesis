@@ -1,0 +1,29 @@
+---
+/** A dark terminal/editor window: the design's chrome for everything you
+ *  type: shell commands, R code, .qmd source, YAML. `code` is plain text. */
+interface Props {
+  title?: string;
+  code: string;
+  copy?: boolean;
+  lights?: boolean; // coloured traffic lights (hero style) vs dim dots
+  wide?: boolean;
+  class?: string;
+}
+const {
+  title = 'terminal',
+  code,
+  copy = true,
+  lights = false,
+  wide = false,
+  class: cls = '',
+} = Astro.props;
+---
+
+<div class:list={['term', { 'term--lights': lights, 'term--wide': wide }, cls]} data-cb>
+  <div class="term__bar">
+    <span class="term__dot"></span><span class="term__dot"></span><span class="term__dot"></span>
+    <span class="term__title">{title}</span>
+    {copy && <button type="button" class="term__copy" data-copy>copy</button>}
+  </div>
+  <pre><code>{code}</code></pre>
+</div>

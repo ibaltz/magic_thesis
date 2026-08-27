@@ -1,0 +1,8 @@
+> set.seed(42); mean(replicate(1000, mean(sample(trials$yield, 50, TRUE))))
+[1] 8.305326
+
+> set.seed(42); mean(replicate(1000, mean(sample(trials$yield, 50, TRUE))))
+[1] 8.305326
+
+# identical. Without set.seed(), the second run differs in the 3rd decimal
+# and every number you quoted in the text is quietly wrong.

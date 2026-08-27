@@ -1,0 +1,21 @@
+---
+/** A rendered thesis page: warm white paper, serif text, page furniture.
+ *  Used for everything Quarto *produces*. */
+interface Props {
+  header?: string; // running head, e.g. "3 · Results"
+  page?: string;   // e.g. "47"
+  inPane?: boolean;
+  class?: string;
+}
+const { header, page, inPane = false, class: cls = '' } = Astro.props;
+---
+
+<div class:list={['paper', { 'paper--in-pane': inPane }, cls]}>
+  {(header || page) && (
+    <div class="paper__meta">
+      <span>{header}</span>
+      {page && <span>p. {page}</span>}
+    </div>
+  )}
+  <slot />
+</div>

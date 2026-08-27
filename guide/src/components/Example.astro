@@ -1,0 +1,16 @@
+---
+/** The site's structural unit: a source pane (dark) beside an output pane
+ *  (light). Fill via `slot="source"` and `slot="output"`.
+ *  Dark = what you type; paper = what the render produces. */
+interface Props {
+  sourceLabel?: string;
+  outputLabel?: string;
+  stack?: boolean; // force vertical stacking (for wide panes)
+}
+const { stack = false } = Astro.props;
+---
+
+<div class:list={['example', { 'example--stack': stack }]}>
+  <slot name="source" />
+  <slot name="output" />
+</div>

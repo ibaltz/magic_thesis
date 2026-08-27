@@ -1,0 +1,17 @@
+# Introduction
+
+Nitrogen fertilisation is a primary management lever on cereal yield, but the
+response saturates: beyond a threshold rate, additional nitrogen buys no
+further yield and increases losses to the environment. The framework for
+nitrogen-limited production levels used here follows @vankeulen1986. Nitrogen
+response experiments in winter wheat, and the economic optima derived from
+them, are analysed by @sylvesterbradley2009.
+
+This study quantifies the grain yield response of winter wheat to five
+nitrogen rates in a randomised complete block trial of 240 plots, and
+identifies the rate beyond which the response flattens.
+
+The research questions:
+
+1. Does mean grain yield differ among the five nitrogen rates?
+2. At which rate does the yield response reach its plateau?

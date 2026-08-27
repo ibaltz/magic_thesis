@@ -1,0 +1,9 @@
+---
+/** Numbered sub-heading, e.g. <Sub n="2.1">R and an editor</Sub> */
+interface Props {
+  n?: string;
+}
+const { n } = Astro.props;
+---
+
+<h3>{n && <span class="subnum">{n}</span>}<slot /></h3>

@@ -1,0 +1,210 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import Example from '../components/Example.astro';
+import OutPane from '../components/OutPane.astro';
+import PaperPage from '../components/PaperPage.astro';
+import FigureOut from '../components/FigureOut.astro';
+import ResultTable from '../components/ResultTable.astro';
+import Tabs from '../components/Tabs.astro';
+import stats from '../generated/stats.json';
+import figYield from '../generated/figures/fig-yield.svg?raw';
+import tblAnova from '../generated/tables/tbl-anova.html?raw';
+import tblAnovaGt from '../generated/tables/tbl-anova-gt.html?raw';
+import tblModels from '../generated/tables/tbl-models.html?raw';
+
+<Chapter id="ch5" num="05" kicker="// chapter 05" title="Quarto fundamentals: prose and code in one file">
+
+A Quarto file (`.qmd`) is plain text with three ingredients: a YAML header, Markdown prose, and executable code chunks.
+
+<Sub n="5.1">Anatomy of a `.qmd`</Sub>
+
+The pane on the left is a complete, working chapter file. The pane on the right is what `quarto render` makes of it, including the figure, which is *drawn at build time* from data:
+
+<Example>
+  <div slot="source">
+    <Terminal title="chapters/03-results.qmd" code={`---
+title: "Chapter 3: Results"
+---
+
+## Yield response to nitrogen
+
+Grain yield increased with nitrogen rate up to 150 kg/ha
+(@fig-yield), consistent with @vankeulen1986.
+
+\`\`\`{r}
+#| label: fig-yield
+#| fig-cap: "Grain yield by nitrogen rate."
+#| echo: false
+library(ggplot2)
+ggplot(trials, aes(n_rate, yield)) +
+  geom_point(alpha = 0.3) +
+  stat_summary(fun.data = mean_se, colour = "#0f766e")
+\`\`\``} />
+  </div>
+  <OutPane slot="output" label="quarto render → _book/Thesis.pdf">
+    <PaperPage inPane={true} header="3 · Results" page="47">
+      <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
+      <p>Grain yield increased with nitrogen rate up to 150 kg/ha (<a class="xref" href="#ch5">Figure&nbsp;3.2</a>), consistent with Van Keulen (1986).</p>
+      <FigureOut svg={figYield} label="Figure 3.2" caption="Grain yield by nitrogen rate. Treatment means with 95% confidence intervals." />
+    </PaperPage>
+  </OutPane>
+</Example>
+
+Change the data, re-render, the figure updates. The magic here is in what you did *not* do: export a PNG, drag it into Word, or renumber anything.
+
+<Sub n="5.2">Markdown in 90 seconds</Sub>
+
+<Example>
+  <div slot="source">
+    <Terminal title="markdown" code={`## A heading            (##  = level 2, ### = level 3 …)
+*italics*  **bold**  \`code\`
+- a bullet list item
+1. a numbered item
+[link text](https://example.com)
+> a block quote`} />
+  </div>
+  <OutPane slot="output" label="rendered">
+    <PaperPage inPane={true}>
+      <h2>A heading</h2>
+      <p><em>italics</em>&ensp;<strong>bold</strong>&ensp;<code>code</code></p>
+      <ul><li>a bullet list item</li></ul>
+      <ol><li>a numbered item</li></ol>
+      <p><a class="xref" href="https://example.com">link text</a></p>
+      <blockquote>a block quote</blockquote>
+    </PaperPage>
+  </OutPane>
+</Example>
+
+That covers most of a thesis. Equations use LaTeX math between dollar signs: `$y = \beta_0 + \beta_1 x$` inline gives $y = \beta_0 + \beta_1 x$, and `$$ ... $$` makes display equations:
+
+<Example>
+  <div slot="source">
+    <Terminal title="in your .qmd" code={`$$
+Y_{ij} = \\mu + \\beta_i + \\tau_j + \\varepsilon_{ij}
+$$ {#eq-model}
+
+Yield was analysed as a block design (@eq-model).`} />
+  </div>
+  <OutPane slot="output" label="rendered: numbered and cross-referenced">
+    <PaperPage inPane={true}>
+
+$$
+Y_{ij} = \mu + \beta_i + \tau_j + \varepsilon_{ij} \tag{1}
+$$
+
+      <p>Yield was analysed as a block design (<a class="xref" href="#ch5">Equation&nbsp;1</a>).</p>
+    </PaperPage>
+  </OutPane>
+</Example>
+
+<Sub n="5.3">Code chunks and their options</Sub>
+
+<Terminal title="chunk options" code={`#| label: fig-yield         # unique name; fig- / tbl- prefix enables cross-refs
+#| fig-cap: "Caption text"  # figure caption
+#| echo: false              # hide the code, show only output
+#| warning: false           # suppress package warnings
+#| cache: true              # skip re-running if the chunk hasn't changed`} />
+
+Set thesis-wide defaults once in `_quarto.yml` ([Chapter 6](#ch6)), for example `echo: false` everywhere, because thesis readers want results, not code.
+
+<Sub n="5.4">Inline code: the end of copy-pasted numbers</Sub>
+
+This is the single highest-value feature in the entire workflow. In your prose:
+
+<Example>
+  <div slot="source">
+    <Terminal title="you write" code={`Mean yield was
+\`{r} round(mean(trials$yield), 1)\` t/ha
+(n = \`{r} nrow(trials)\`).`} />
+  </div>
+  <OutPane slot="output" label="the render prints">
+    Mean yield was <span class="inline-stat">{stats.all.mean_yield}</span> t/ha (n&nbsp;=&nbsp;<span class="inline-stat">{stats.all.n}</span>).
+  </OutPane>
+</Example>
+
+Those two numbers were not typed, not even into this website. They are read from the demo pipeline's `stats.json` at build time, which is exactly the discipline the technique teaches: when the data changes, the sentence changes. Every statistic in your thesis should be inline code or chunk output. If you find yourself typing a number that R computed, stop and inline it. For heavily-used values, compute once in a chunk (`m1_p <- broom::tidy(model1) |> dplyr::filter(term == "n_rate") |> dplyr::pull(p.value)`), then write `` `{r} scales::pvalue(m1_p)` `` in the text.
+
+<Sub n="5.5">Cross-references</Sub>
+
+<table class="spec-table">
+  <thead>
+    <tr><th>Element</th><th>Label</th><th>Reference in text</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Figure</td><td><code>#| label: fig-yield</code></td><td><code>@fig-yield</code> → "Figure 3.2"</td></tr>
+    <tr><td>Table</td><td><code>#| label: tbl-anova</code></td><td><code>@tbl-anova</code> → "Table 3.1"</td></tr>
+    <tr><td>Section</td><td><code>## Methods &#123;#sec-methods&#125;</code></td><td><code>@sec-methods</code> → "Section 2.1"</td></tr>
+    <tr><td>Equation</td><td><code>&#36;&#36;...&#36;&#36; &#123;#eq-model&#125;</code></td><td><code>@eq-model</code> → "Equation 1"</td></tr>
+  </tbody>
+</table>
+
+Numbering is automatic and renumbers itself when you reorder chapters. You will never again renumber forty figure references by hand at 02:00.
+
+<Sub n="5.6">Tables that update themselves</Sub>
+
+Never type a results table. Generate it. Three tiers, all from the same fitted model, all rendering correctly to PDF and Word:
+
+<Tabs labels={['knitr::kable()', 'gt', 'modelsummary()']}>
+  <div slot="panel-0">
+    <Example>
+      <div slot="source">
+        <Terminal title="chunk · tbl-anova" code={`#| label: tbl-anova
+#| tbl-cap: "ANOVA for grain yield."
+fit_all |>
+  anova() |>
+  broom::tidy() |>
+  knitr::kable(digits = 3)`} />
+      </div>
+      <OutPane slot="output" label="rendered">
+        <PaperPage inPane={true}>
+          <ResultTable html={tblAnova} label="Table 3.1" caption="ANOVA for grain yield." />
+        </PaperPage>
+      </OutPane>
+    </Example>
+
+    <p>The workhorse. One line, thesis-grade output.</p>
+  </div>
+  <div slot="panel-1">
+    <Example>
+      <div slot="source">
+        <Terminal title="chunk · gt" code={`fit_all |>
+  anova() |>
+  broom::tidy() |>
+  gt::gt() |>
+  gt::tab_header(
+    title = "Analysis of variance for grain yield",
+    subtitle = "Randomised complete block design"
+  ) |>
+  gt::tab_source_note("Source: data/processed/trials.csv")`} />
+      </div>
+      <OutPane slot="output" label="rendered">
+        <PaperPage inPane={true}>
+          <ResultTable html={tblAnovaGt} />
+        </PaperPage>
+      </OutPane>
+    </Example>
+
+    <p>Publication-grade control: headers, footnotes, formatting per column.</p>
+  </div>
+  <div slot="panel-2">
+    <Example>
+      <div slot="source">
+        <Terminal title="chunk · modelsummary" code={`modelsummary::modelsummary(
+  list("N rate" = fit_noblock,
+       "N rate + block" = fit_all),
+  coef_omit = "^block"
+)`} />
+      </div>
+      <OutPane slot="output" label="rendered">
+        <PaperPage inPane={true}>
+          <ResultTable html={tblModels} label="Table 3.2" caption="Treatment effects, with and without the blocking factor." />
+        </PaperPage>
+      </OutPane>
+    </Example>
+
+    <p>Side-by-side regression tables from fitted models in one line, and when you refit, the comparison rebuilds itself.</p>
+  </div>
+</Tabs>
+
+</Chapter>

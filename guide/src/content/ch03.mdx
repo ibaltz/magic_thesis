@@ -1,0 +1,65 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import ConsoleOut from '../components/ConsoleOut.astro';
+import Example from '../components/Example.astro';
+import OutPane from '../components/OutPane.astro';
+import FileTree from '../components/FileTree.astro';
+import headTrials from '../generated/console/head-trials.txt?raw';
+
+<Chapter id="ch3" num="03" kicker="// chapter 03" title="One folder to rule them all: project structure">
+
+Almost every reproducibility failure is caused by scattered files: data on a USB stick, scripts in `Downloads`, the thesis on OneDrive, figures emailed to yourself. The fix is a single, predictable project folder.
+
+<Sub n="3.1">The structure</Sub>
+
+<FileTree />
+
+<p class="note">hover a row: the annotations are the rules</p>
+
+<Sub n="3.2">The three rules that make it work</Sub>
+
+**Rule 1: raw data is sacred.** Files in `data/raw/` are never opened and saved, never "fixed" in Excel, never renamed. Every correction happens in code (`R/00-clean-data.R`), which writes its output to `data/processed/`. If a raw file is wrong, the code that fixes it *is the documentation* of what was wrong.
+
+**Rule 2: all paths are relative and project-rooted.** `C:/Users/you/Desktop/thesis/data/file.csv` works on exactly one computer. Use the `here` package instead:
+
+<Example>
+  <div slot="source">
+    <Terminal title="R console" code={`install.packages("here")
+library(here)
+d <- read.csv(here("data", "processed", "trials.csv"))
+head(d[, 1:4])`} />
+  </div>
+  <OutPane slot="output" label="R answers: the file loads on any machine">
+    <ConsoleOut title="R console" text={headTrials} />
+  </OutPane>
+</Example>
+
+`here()` finds the project root automatically, so code works on any machine, including your future new laptop.
+
+**Rule 3: outputs are disposable.** Anything in `data/processed/`, plus every rendered figure, table, and the thesis PDF itself, can be deleted and regenerated. If deleting a file would scare you, either it belongs in `data/raw/` or it should be produced by code.
+
+<Sub n="3.3">Freeze your packages with renv</Sub>
+
+<Example>
+  <div slot="source">
+    <Terminal title="R console" code={`install.packages("renv")
+renv::init()        # once, at project start
+renv::snapshot()    # whenever you add/update packages`} />
+  </div>
+  <OutPane slot="output" label="renv answers">
+    <ConsoleOut title="R console" text={`> renv::init()
+- Linking packages into the project library ... Done!
+- Lockfile written to "~/thesis/renv.lock".
+- renv activated -- please restart the R session.
+
+> renv::snapshot()
+The following package(s) will be updated in the lockfile:
+  ggplot2   [3.5.1 -> 3.5.2]
+- Lockfile written to "~/thesis/renv.lock".`} />
+  </OutPane>
+</Example>
+
+This creates `renv.lock`, a manifest of every package and version. On a new machine, `renv::restore()` reinstalls the exact set. Commit `renv.lock` to Git; it is the difference between "works on my machine" and "works anywhere anytime".
+
+</Chapter>

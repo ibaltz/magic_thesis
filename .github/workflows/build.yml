@@ -1,0 +1,133 @@
+# Rebuilds the thesis from its raw data, then builds and publishes the guide's
+# website around it. This is the framework's own reproducibility drill run as
+# CI: a fresh machine clones the repo and regenerates everything from scratch.
+#
+# Job 1 (render-artifacts): R + Quarto. Runs the thesis pipeline, renders the
+#   book, and commits refreshed guide/src/generated/ artifacts back to the
+#   branch (so local dev, with or without R, always has the real numbers).
+# Job 2 (build-site): Node only. Builds the guide's site from those artifacts
+#   and deploys to GitHub Pages on pushes to main.
+
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-artifacts:
+    runs-on: ubuntu-latest
+    outputs:
+      committed: ${{ steps.commit.outputs.committed }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true # binary packages; keeps the run fast
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::here
+            any::ggplot2
+            any::svglite
+            any::broom
+            any::knitr
+            any::gt
+            any::modelsummary
+            any::jsonlite
+            any::sessioninfo
+            any::rmarkdown
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Run the analysis pipeline (raw data → site artifacts)
+        working-directory: thesis-template
+        run: Rscript run-all.R
+
+      - name: Render the demo thesis (proof it builds — and the showcase)
+        working-directory: thesis-template
+        run: |
+          quarto render --to html
+          quarto render --to docx --no-clean
+
+      - name: Upload rendered demo thesis for the site build
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-thesis-book
+          path: thesis-template/_book
+
+      - name: Commit refreshed artifacts back to the branch
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # Only the website's artifacts are committed. data/processed and
+          # _freeze are derived and rebuilt in seconds by run-all.R; committing
+          # them churned a binary diff on every run and caused merge conflicts.
+          git add guide/src/generated
+          if git diff --cached --quiet; then
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            echo "artifacts unchanged — nothing to commit"
+          else
+            git commit -m "ci: regenerate example artifacts from raw data"
+            git push
+            echo "committed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-site:
+    needs: render-artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # pick up the artifact commit the previous job may have pushed
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: guide/package-lock.json
+
+      - name: Build site
+        working-directory: guide
+        env:
+          # serve under /<repo>/ on project Pages
+          BASE_PATH: /${{ github.event.repository.name }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Serve the rendered demo thesis at /thesis/
+        uses: actions/download-artifact@v8
+        with:
+          name: demo-thesis-book
+          path: guide/dist/thesis
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: guide/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build-site
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

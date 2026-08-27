@@ -1,0 +1,55 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import OutlierDemo from '../components/OutlierDemo.astro';
+
+<Chapter id="ch1" num="01" kicker="// chapter 01" title="Why bother using this guide? The value and efficiency of making your thesis reproducible!">
+
+Here is the scenario this guide exists to prevent. It is three weeks before submission. Your supervisor asks you to exclude two outlier plots and refresh everything, analysis, plots, text. What most students would do: redo the analysis, re-export nine figures, re-paste them into Word, retype four tables, hunt through 180 pages for every sentence that quotes a mean or a p-value, and update each one by hand. You will miss at least one. Reviewers are good at finding the one you missed.
+
+In the Magic Thesis workflow, the same request means: change one line of code, type `quarto render`, and enjoy your coffee while your thesis rebuilds itself, with every figure, table, and in-text number updated and guaranteed consistent with the data.
+
+Don't take the claim on faith. This is this scenario, live. The figure, the table, and the paragraph below are generated from one raw dataset by the pipeline this guide teaches. Check it out:
+
+<OutlierDemo />
+
+That is the practical argument. There are three more:
+
+- **Your future self is your most important collaborator.** Nine months pass between "I finished chapter 3's analysis" and "reviewer 2 wants a robustness check on chapter 3." The you of next year remembers nothing. A reproducible project is a letter to that person.
+- **Errors become visible and fixable.** When numbers are copy-pasted, an error is frozen into the document. When numbers are computed at render time, fixing the source fixes every occurrence.
+- **It compounds.** The same skills produce reproducible articles, reports, and slides. Employers in data-heavy fields treat Git and literate programming as baseline competence. The thesis is your training ground with a built-in deadline.
+
+<h3>The pipeline, end to end</h3>
+
+<div class="pipeline">
+  <div class="pipeline__card">
+    <div class="pipeline__step">01 · analyse</div>
+    <div class="pipeline__name">R</div>
+    <div class="pipeline__desc">Runs your analysis and draws your figures.</div>
+  </div>
+  <div aria-hidden="true" class="pipeline__arrow">→</div>
+  <div class="pipeline__card">
+    <div class="pipeline__step">02 · version</div>
+    <div class="pipeline__name">Git</div>
+    <div class="pipeline__desc">Records every version of every file, forever, with notes.</div>
+  </div>
+  <div aria-hidden="true" class="pipeline__arrow">→</div>
+  <div class="pipeline__card">
+    <div class="pipeline__step">03 · build</div>
+    <div class="pipeline__name">Quarto</div>
+    <div class="pipeline__desc">Turns prose + code into a finished PDF or Word thesis.</div>
+  </div>
+  <div aria-hidden="true" class="pipeline__arrow">→</div>
+  <div class="pipeline__card">
+    <div class="pipeline__step">04 · cite</div>
+    <div class="pipeline__name">Zotero</div>
+    <div class="pipeline__desc">Citations and the bibliography format themselves.</div>
+  </div>
+</div>
+
+The core idea gluing them together is **literate programming**: your thesis source is a plain-text file in which your wording and code live side by side. The document you submit is *generated* from that source. Nothing is pasted; everything is computed and up-to-date. Every time!
+
+<h3>What reproducible does <em>not</em> mean</h3>
+
+You do not need to publish your data, master the command line, or automate everything on day one. This guide will allow you to start slowly and reproducibly: **someone with your project folder and one command can regenerate your thesis exactly.** That "someone" is usually you, in eleven months, in a mild panic. Everything else is bonus.
+
+</Chapter>

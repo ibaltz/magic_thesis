@@ -1,0 +1,19 @@
+---
+/** A generated results table (raw HTML from kable / gt / modelsummary),
+ *  wrapped so site CSS can style whatever table markup the generator emits. */
+interface Props {
+  html: string;
+  label?: string; // e.g. "Table 3.1"
+  caption?: string;
+}
+const { html, label, caption } = Astro.props;
+---
+
+<div class="rtg-tablewrap">
+  {caption && (
+    <p class="tablecap">
+      {label && <span class="figlabel">{label}: </span>}{caption}
+    </p>
+  )}
+  <Fragment set:html={html} />
+</div>

@@ -1,0 +1,34 @@
+# Discussion
+
+```{r}
+#| label: setup
+#| include: false
+library(here)
+source(here("R", "functions.R"))
+trials <- load_trials()
+clean <- trials[!trials$is_outlier, ]
+fit_all <- readRDS(here("data", "processed", "fit_all.rds"))
+fit_clean <- readRDS(here("data", "processed", "fit_clean.rds"))
+```
+
+The plateau at 150 kg ha^-1^ locates the point beyond which nitrogen ceases
+to be the limiting factor, in the sense of @vankeulen1986; closing the
+remaining distance to the potential yield therefore depends on other factors.
+Response experiments of this kind, and the economic optima derived from them,
+are reviewed for UK cereals by @sylvesterbradley2009. Blocks explained
+negligible variation
+(@sec-model), as expected on a uniform site; they are retained in the model
+because they are part of the design, not because they proved useful.
+
+Excluding the `{r} sum(trials$is_outlier)` waterlogged plots raises the
+variance explained from
+`{r} round(summary(fit_all)$r.squared * 100)`% to
+`{r} round(summary(fit_clean)$r.squared * 100)`% and leaves the ranking of
+the treatment means unchanged, which is the pattern expected when outliers
+add noise rather than signal.
+
+Because every number in this chapter is computed at render time, the
+sensitivity analysis above *is* the manuscript: flipping the outlier filter
+in `R/01-fit-models.R` and re-rendering regenerates every statistic, figure
+and table consistently. That property — not any individual result — is what
+this demo exists to demonstrate.

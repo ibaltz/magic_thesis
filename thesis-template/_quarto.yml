@@ -1,0 +1,43 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Nitrogen response of winter wheat"
+  subtitle: "A worked example for Magic Thesis"
+  author: "A. Student"
+  date: today
+  chapters:
+    - index.qmd
+    - chapters/01-introduction.qmd
+    - chapters/02-methods.qmd
+    - chapters/03-results.qmd
+    - chapters/04-discussion.qmd
+    - chapters/references.qmd
+  appendices:
+    - chapters/A1-session-info.qmd
+  downloads: [docx]
+
+bibliography: references.bib
+# csl: apa.csl   # add a style from https://www.zotero.org/styles and uncomment
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  freeze: auto
+
+format:
+  html:
+    theme: [cosmo, theme.scss]
+    number-sections: true   # required for @sec- cross-references to resolve
+  docx:
+    toc: true
+    number-sections: true
+  pdf:
+    documentclass: scrbook
+    papersize: a4
+    toc: true
+    number-sections: true
+    geometry:
+      - margin=25mm

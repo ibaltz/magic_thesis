@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import stats from '../generated/stats.json';
+
+import Ch01 from '../content/ch01.mdx';
+import Ch02 from '../content/ch02.mdx';
+import GetTemplate from '../content/template.mdx';
+import Ch03 from '../content/ch03.mdx';
+import Ch04 from '../content/ch04.mdx';
+import Ch05 from '../content/ch05.mdx';
+import Ch06 from '../content/ch06.mdx';
+import Ch07 from '../content/ch07.mdx';
+import Ch08 from '../content/ch08.mdx';
+import Ch09 from '../content/ch09.mdx';
+import Ch10 from '../content/ch10.mdx';
+import Appendices from '../content/appendices.mdx';
+
+const contents = [
+  { href: '#ch1', num: '01', title: 'Why bother? The case for reproducibility' },
+  { href: '#ch2', num: '02', title: 'Installing the toolkit: one hour, once' },
+  { href: '#ch3', num: '03', title: 'One folder to rule them all' },
+  { href: '#ch4', num: '04', title: 'Git for people who write theses' },
+  { href: '#ch5', num: '05', title: 'Quarto fundamentals' },
+  { href: '#ch6', num: '06', title: 'Your thesis as a Quarto book' },
+  { href: '#ch7', num: '07', title: 'Zotero: citations that manage themselves' },
+  { href: '#ch8', num: '08', title: 'Managing the analysis pipeline' },
+  { href: '#ch9', num: '09', title: 'The supervisor problem: living with Word' },
+  { href: '#ch10', num: '10', title: 'The daily workflow, assembled' },
+];
+
+const authoritative = stats.provenance?.authoritative;
+
+// The CI pipeline publishes the rendered demo thesis (the guide's "end
+// result") alongside the site, under <base>/thesis/.
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : import.meta.env.BASE_URL + '/';
+const thesisUrl = base + 'thesis/';
+---
+
+<Base>
+  <section id="top" class="hero">
+    <div>
+      <p class="kicker">// a field guide for R · Git · Quarto · Zotero</p>
+      <h1>
+        A thesis that<br />rebuilds itself<span aria-hidden="true" class="cursor blink">_</span>
+      </h1>
+      <p class="hero__lede">
+        A complete, battle-tested workflow for a reproducible MSc or PhD thesis, with
+        every figure, table, and statistic regenerated from raw data with a
+        single command. Four free tools, one project folder, zero copy-pasted
+        numbers.
+      </p>
+      <div class="hero__actions">
+        <a href="#ch2" class="btn btn--primary">$ install the toolkit</a>
+        <a href="#apx-a" class="btn btn--ghost">cheatsheet</a>
+        <a href={thesisUrl} class="btn btn--ghost">the end result →</a>
+      </div>
+    </div>
+    <div aria-hidden="true" class="term term--lights term--wide" style="box-shadow: 0 24px 60px rgba(20,26,38,0.14); margin: 0;">
+      <div class="term__bar">
+        <span class="term__dot"></span><span class="term__dot"></span><span class="term__dot"></span>
+        <span class="term__title" style="font-size: 11.5px; margin-left: 8px;">thesis · quarto render</span>
+      </div>
+      <div class="term__body">
+        <div><span class="p">$</span> quarto render</div>
+        <div><span class="p">✓</span> chapters/01-introduction.qmd</div>
+        <div><span class="p">✓</span> chapters/02-methods.qmd</div>
+        <div><span class="p">✓</span> chapters/03-results.qmd <span class="dim">· 9 figures, 4 tables rebuilt</span></div>
+        <div><span class="p">✓</span> chapters/04-discussion.qmd</div>
+        <div class="warn">Output created: _book/Thesis.pdf</div>
+        <div><span class="p">$</span> <span class="blink">▍</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contents" class="manifest">
+    <div class="manifest__head">
+      <h2>Manifest</h2>
+      <span class="manifest__meta">tested: R ≥ 4.3 · quarto ≥ 1.4 · git ≥ 2.40 · zotero ≥ 7 · all free</span>
+    </div>
+    <div class="manifest__grid">
+      {contents.map((c) => (
+        <a href={c.href} class="manifest__item">
+          <span class="manifest__num">{c.num}</span>{c.title}
+        </a>
+      ))}
+      <a href="#apx" class="manifest__item">
+        <span class="manifest__num manifest__num--gold">A–D</span>Appendices: copy-paste templates
+      </a>
+      <a href="#template" class="manifest__item">
+        <span class="manifest__num">&lt;/&gt;</span>Get the template: a working thesis to start from
+      </a>
+    </div>
+    <p class="manifest__who">
+      <strong>Who this is for.</strong> Graduate students and researchers who
+      analyse data in R, or are willing to. No prior experience with Git,
+      Quarto, or the command line is needed; every step is shown. Read
+      chapters 1–3 in order and do the setup once; each later chapter is
+      self-contained.
+    </p>
+  </section>
+
+  <Ch01 />
+  <Ch02 />
+  <GetTemplate />
+  <Ch03 />
+  <Ch04 />
+  <Ch05 />
+  <Ch06 />
+  <Ch07 />
+  <Ch08 />
+  <Ch09 />
+  <Ch10 />
+  <Appendices />
+
+  <footer class="footer">
+    <p class="footer__cmd">
+      <span>$</span> you made it to the end. one command to rule them all:
+      <span>quarto render</span>
+    </p>
+    <p class="footer__by">
+      Written by <strong>Ioannis Baltzakis</strong> ·
+      <span class="footer__biz">R Academy</span>. Reproducible research
+      workflows and training for researchers.
+    </p>
+    <p class="footer__meta">
+      Magic Thesis: a field guide for R, Git, Quarto &amp; Zotero.
+      Tested with R ≥ 4.3, Quarto ≥ 1.4, Git ≥ 2.40, Zotero ≥ 7.
+      Every example output on this page is generated from
+      <code>thesis-template</code>. <a href={thesisUrl}>Browse the
+      finished thesis it builds</a>.{' '}
+      {authoritative
+        ? 'Outputs rebuilt from raw data by CI.'
+        : '(Placeholder build: CI replaces all outputs with the R-rendered originals on first run.)'}{' '}
+      Source, template &amp; issues:{' '}
+      <a href="https://github.com/ibaltz/magic_thesis">github.com/ibaltz/magic_thesis</a>.{' '}
+      <a href="#top">back to top ↑</a>
+    </p>
+  </footer>
+</Base>

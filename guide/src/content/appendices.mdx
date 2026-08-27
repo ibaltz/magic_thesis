@@ -1,0 +1,129 @@
+import Chapter from '../components/Chapter.astro';
+import Terminal from '../components/Terminal.astro';
+import Checklist from '../components/Checklist.astro';
+
+<Chapter id="apx" kicker="// appendix A" title="Cheatsheet" gold={true} variant="apx-first" headingId="apx-a">
+
+<Terminal title="daily commands" code={`quarto preview               # live-preview while writing
+quarto render                # full build, all formats
+quarto render --to pdf       # one format only
+git add -A && git commit -m "message" && git push`} />
+
+**Citations.** `[@key]` parenthetical · `@key` narrative · `[@a; @b]` multiple · `[@key, p. 44]` locator
+
+**Cross-references.** label `fig-*` / `tbl-*` / `#sec-*` / `#eq-*` → cite with `@label`
+
+**Inline stats.** `` `{r} round(mean(x), 1)` ``
+
+<Terminal title="key R one-liners" code={`here::here("data","processed","f.csv")   # portable paths
+renv::snapshot()                          # freeze packages
+renv::restore()                           # rebuild library
+set.seed(42)                              # fix randomness
+sessioninfo::session_info()               # environment record`} />
+
+</Chapter>
+
+<Chapter id="apx-b" kicker="// appendix B" title="<code style='font-size:0.9em'>.gitignore</code> template" gold={true} variant="apx">
+
+<Terminal title=".gitignore" code={`# R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# renv library (lockfile IS tracked)
+renv/library/
+renv/staging/
+
+# Quarto build artifacts
+/.quarto/
+_book/
+*_files/
+*.html
+
+# LaTeX intermediates
+*.aux
+*.log
+*.toc
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# UNCOMMENT if your data must not leave this machine:
+# data/`} />
+
+</Chapter>
+
+<Chapter id="apx-c" kicker="// appendix C" title="Complete <code style='font-size:0.9em'>_quarto.yml</code> template" gold={true} variant="apx">
+
+<Terminal title="_quarto.yml" code={`project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Thesis title"
+  author: "Your Name"
+  date: today
+  chapters:
+    - index.qmd
+    - chapters/01-introduction.qmd
+    - chapters/02-methods.qmd
+    - chapters/03-results.qmd
+    - chapters/04-discussion.qmd
+    - references.qmd
+  appendices:
+    - chapters/A1-supplementary.qmd
+    - chapters/A2-session-info.qmd
+
+bibliography: references.bib
+csl: apa.csl
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  freeze: auto
+
+format:
+  pdf:
+    documentclass: scrbook
+    papersize: a4
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    geometry:
+      - margin=25mm
+    linestretch: 1.25
+    fontsize: 11pt
+    include-in-header: preamble.tex   # optional; university specials
+    keep-tex: true                     # useful for debugging
+  docx:
+    toc: true
+    number-sections: true
+    reference-doc: reference.docx      # optional; house style
+  html:
+    theme: cosmo                       # free bonus: a web version`} />
+
+</Chapter>
+
+<Chapter id="apx-d" kicker="// appendix D" title="First-week setup checklist" gold={true} variant="apx-last">
+
+<Checklist
+  prefix="d"
+  note="progress is saved in your browser"
+  items={[
+    'Install R, RStudio, Quarto, TinyTeX, Git, Zotero + Better BibTeX (<a href="#ch2">Ch. 2</a>)',
+    '<code>git config</code> name/email; GitHub account; <code>usethis</code> token (<a href="#ch2">Ch. 2</a>)',
+    '<code>quarto create project book thesis</code>; render the skeleton (<a href="#ch6">Ch. 6</a>)',
+    'Create folder structure: <code>R/</code>, <code>data/raw/</code>, <code>data/processed/</code>, <code>figures/</code> (<a href="#ch3">Ch. 3</a>)',
+    '<code>renv::init()</code> (<a href="#ch3">Ch. 3</a>)',
+    '<code>usethis::use_git()</code>; <code>usethis::use_github(private = TRUE)</code>; set <code>.gitignore</code> (<a href="#ch4">Ch. 4</a>)',
+    'BBT citation key formula; auto-export <code>references.bib</code> with <em>Keep updated</em> (<a href="#ch7">Ch. 7</a>)',
+    'Download your <code>.csl</code> style; wire into <code>_quarto.yml</code> (<a href="#ch7">Ch. 7</a>)',
+    'Configure university formatting with dummy text (<a href="#ch6">Ch. 6</a>)',
+    'First commit, first push, first render: you are operational',
+  ]}
+/>
+
+</Chapter>
