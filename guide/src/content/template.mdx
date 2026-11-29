@@ -1,53 +1,75 @@
 import Chapter from '../components/Chapter.astro';
 import Terminal from '../components/Terminal.astro';
+import Example from '../components/Example.astro';
+import OutPane from '../components/OutPane.astro';
 
-<Chapter id="template" kicker="// start here" title="Get the template: this is a working thesis to start writing in">
+export const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+export const zip = base + 'magic-thesis-starter.zip';
+export const thesis = base + 'thesis/';
 
-Everything this guide teaches already exists as files you can copy. This site
-is built from a repository that contains a **complete, working thesis
-project**, the same one every example on this page is computed from. Instead
-of creating the structure by hand, use the provided Magic Thesis template.
+<Chapter id="template" kicker="// start here" title="Get the starter thesis: a working thesis to start writing in">
 
-**If you haven't met Git yet** (it's coming in [Chapter 4](#ch4)), download
-the repository as a ZIP, with no account and no tools:
-[**Download the ZIP**](https://github.com/ibaltz/magic_thesis/archive/refs/heads/main.zip),
-then unzip it anywhere.
+You do not have to build a thesis project from nothing. The starter is a complete, working thesis: a short analysis of a field trial, four chapters whose numbers come from that analysis, a bibliography, and everything needed to render it. Every example on this page was computed from exactly these files. You will open it, render it once to prove your setup works, and then gradually replace its contents with your own.
 
-**If you have Git installed** (you do, after [Chapter 2](#ch2)), in the
-RStudio Terminal:
+<p><a class="btn btn--primary" href={zip} download>Download the starter (ZIP)</a></p>
 
-<Terminal title="terminal" code={`git clone https://github.com/ibaltz/magic_thesis.git`} />
+No account, no Git and no command line are needed for any of the steps below.
 
-Then, either way:
+<h3>1. Unzip it somewhere sensible</h3>
 
-- **Take the template, ignore the rest.** The folder `thesis-template/`
-  is your starting thesis. Copy it somewhere convenient and rename it after
-  your project (e.g. `my-thesis/`). The rest of the repository builds this
-  website, and you don't need it.
-- **Make it an RStudio project.** *File → New Project → Existing Directory* →
-  select your folder. From now on, always open your thesis by double-clicking
-  the `.Rproj` file this creates.
-- **Install the packages it uses,** in the R console:
+On Windows, right-click the downloaded file and choose **Extract All**. On a Mac, double-click it. You get a folder called `magic-thesis-starter`. Move it somewhere you will find again, such as your Documents folder, and rename it after your project if you like, for example `my-thesis`.
 
-<Terminal title="R console" code={`install.packages(readLines("DEPENDENCIES"))`} />
+Work in the extracted folder, not inside the ZIP file. Windows lets you look inside a ZIP without extracting it, but RStudio cannot save anything there.
 
-- **Render it before changing anything.** In the RStudio Terminal, run
-  `quarto render`, then open `_book/index.html`. You should see the demo
-  thesis, identical to [the end result](https://ibaltz.github.io/magic_thesis/thesis/)
-  this site showcases. If you do, your machine is proven to work. Every
-  problem from here on is a change *you* made, which is exactly the
-  debugging position you want to be in.
-- **Make it yours.** Your data goes in `data/raw/`, your chapters in
-  `chapters/`, your title in `_quarto.yml`; adapt the scripts in `R/` and
-  delete `R/02-export-site-artifacts.R` (it only feeds this website's
-  examples). Then make the folder *your own* repository with
-  `usethis::use_git()` and `usethis::use_github(private = TRUE)`, exactly as
-  [Chapter 4](#ch4) teaches. Don't keep writing inside the guide's cloned
-  repository: your thesis deserves its own history, and a **private** one.
+<h3>2. Open it as a project</h3>
 
-The chapters that follow explain every rule the template already obeys:
-sacred raw data ([Ch. 3](#ch3)), save points ([Ch. 4](#ch4)), prose and code
-in one file ([Ch. 5](#ch5)), the book machinery ([Ch. 6](#ch6)), and
-self-managing citations ([Ch. 7](#ch7)).
+Inside the folder, double-click **`thesis.Rproj`**. RStudio opens with the thesis folder in its **Files** pane (bottom right). From now on, always open your thesis this way: it makes RStudio work from the right folder, so every file path in the project just works.
+
+<h3>3. Install what it needs</h3>
+
+In the Files pane, click **`setup.R`** to open it, then click **Source** at the top right of the editor. It installs the R packages the thesis uses (this can take a few minutes the first time) and finishes with a short checklist:
+
+<Example>
+  <div slot="source">
+    <Terminal title="setup.R" code={`# Open this file in RStudio and click "Source".
+# It installs any R packages the thesis needs
+# that you do not have yet, then checks that
+# R and Quarto are ready.`} />
+  </div>
+  <OutPane slot="output" label="the Console answers">
+    <div style="font-family: var(--font-mono); font-size: 13px; line-height: 1.9;">
+      <div>Is this thesis ready to render?</div>
+      <div>&nbsp;</div>
+      <div>&nbsp;&nbsp;<span style="color: var(--teal);">✓</span> R 4.4.2</div>
+      <div>&nbsp;&nbsp;<span style="color: var(--teal);">✓</span> R packages</div>
+      <div>&nbsp;&nbsp;<span style="color: var(--teal);">✓</span> Quarto</div>
+      <div>&nbsp;</div>
+      <div>All set. Open any chapter in chapters/ and click Render.</div>
+    </div>
+  </OutPane>
+</Example>
+
+If a line shows ✗ instead, the line under it says what to do. Fix that, then click **Source** again; it is safe to run as often as you like.
+
+<h3>4. Render it before you change anything</h3>
+
+Open **`chapters/03-results.qmd`** and click **Render** at the top of the editor. The analysis runs first, automatically, and then the finished chapter appears in RStudio's **Viewer** pane, with its paragraph of statistics, a figure and a table. It should match <a href={thesis}>the online copy of the thesis</a>.
+
+To build the whole thesis at once, including the Word version, type this in the **Terminal** tab and open `_book/index.html` afterwards:
+
+<Terminal title="terminal" code={`quarto render`} />
+
+If this worked, your computer is fully set up. That is worth knowing: from here on, anything that goes wrong is caused by a change you made, which makes it much easier to find and undo.
+
+<h3>5. Make it yours, one piece at a time</h3>
+
+Before you replace anything, try the [practice exercises](#practice) that come next. They take a few minutes each and show you how the starter behaves. Then, at your own pace:
+
+- **Your title and name** go in `_quarto.yml`, which also lists the chapters in order.
+- **Your data** goes in `data/raw/`. Adapt `R/00-clean-data.R` to read it, and `R/01-fit-models.R` to fit your model.
+- **Your writing** goes in the files in `chapters/`.
+- **Your references** go in `references.bib`, which Zotero writes for you.
+
+The chapters after the practice explain each part properly: how the folder is organised, how a chapter mixes text and code, how the book is assembled, and how citations work. Keeping a history of your work with Git comes [near the end](#ch4), once everything else feels familiar.
 
 </Chapter>
