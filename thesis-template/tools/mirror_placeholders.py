@@ -685,6 +685,8 @@ def build(out_dir: Path) -> None:
     fit_all = Rcbd(rows)
     fit_clean = Rcbd(clean)
     fit_fertilised = Rcbd(fertilised)
+    both = [r for r in clean if r["n_rate"] > 0]
+    fit_both = Rcbd(both)
 
     figures = out_dir / "figures"
     tables = out_dir / "tables"
@@ -701,6 +703,9 @@ def build(out_dir: Path) -> None:
     (figures / "fig-yield-fertilised.svg").write_text(
         svg_figure(fit_fertilised, highlight_outliers=True), encoding="utf-8"
     )
+    (figures / "fig-yield-both.svg").write_text(
+        svg_figure(fit_both, highlight_outliers=False), encoding="utf-8"
+    )
     (figures / "fig-yield-accent.svg").write_text(
         svg_figure(fit_all, highlight_outliers=True, accent=ALT_ACCENT), encoding="utf-8"
     )
@@ -712,6 +717,7 @@ def build(out_dir: Path) -> None:
     (tables / "tbl-anova-fertilised.html").write_text(
         table_kable(fit_fertilised), encoding="utf-8"
     )
+    (tables / "tbl-anova-both.html").write_text(table_kable(fit_both), encoding="utf-8")
     (tables / "tbl-anova-gt.html").write_text(table_gt(fit_all), encoding="utf-8")
     (tables / "tbl-models.html").write_text(
         table_modelsummary(rows, fit_all), encoding="utf-8"
@@ -728,6 +734,8 @@ def build(out_dir: Path) -> None:
     clean_stats["n_excluded"] = len(OUTLIERS)
     fertilised_stats = stats_for(fit_fertilised)
     fertilised_stats["n_excluded"] = len(rows) - len(fertilised)
+    both_stats = stats_for(fit_both)
+    both_stats["n_excluded"] = len(rows) - len(both)
 
     stats = {
         "_note": (
@@ -744,6 +752,7 @@ def build(out_dir: Path) -> None:
         "all": all_stats,
         "clean": clean_stats,
         "fertilised": fertilised_stats,
+        "both": both_stats,
         "n_rates": N_RATES,
     }
     (out_dir / "stats.json").write_text(

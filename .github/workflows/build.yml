@@ -109,7 +109,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24   # runs the TypeScript unit tests natively
           cache: npm
           cache-dependency-path: guide/package-lock.json
 
@@ -120,6 +120,7 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}
         run: |
           npm ci
+          npm test
           npm run build
 
       - name: Build the starter ZIP students download

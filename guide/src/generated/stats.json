@@ -93,5 +93,33 @@
     },
     "n_excluded": 48
   },
+  "both": {
+    "n": 190,
+    "mean_yield": 8.8,
+    "mean_yield_2dp": 8.83,
+    "sd_yield": 1.03,
+    "df_block": 3,
+    "df_treatment": 3,
+    "df_resid": 183,
+    "f_stat": 118.9,
+    "p_value": "<0.001",
+    "f_block": 0.07,
+    "p_block": "0.976",
+    "f_stat_2dp": 118.87,
+    "partial_eta2": 0.66,
+    "r2": 0.661,
+    "adj_r2": 0.65,
+    "rmse": 0.6,
+    "mean_yield_kg": 8829,
+    "rate_min": 50,
+    "rate_max": 200,
+    "treatment_means": {
+      "50": 7.56,
+      "100": 8.61,
+      "150": 9.6,
+      "200": 9.57
+    },
+    "n_excluded": 50
+  },
   "n_rates": [0, 50, 100, 150, 200]
 }
