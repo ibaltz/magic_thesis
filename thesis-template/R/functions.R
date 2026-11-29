@@ -7,8 +7,11 @@
 # selectable and searchable.
 
 INK <- "#1e2430"
-TEAL <- "#0f766e"
 GOLD <- "#9a6700"
+
+# The accent colour of every figure in the thesis. Change it here and every
+# figure follows on the next render (Exercise 3 in the guide).
+ACCENT <- "#0f766e"
 
 theme_thesis <- function(base_size = 11) {
   ggplot2::theme_minimal(base_size = base_size, base_family = "Source Serif 4") +
@@ -36,11 +39,15 @@ theme_thesis <- function(base_size = 11) {
 #' Read the processed data with both design variables as factors.
 #'
 #' Blocks and nitrogen rates are recorded as numbers, but both are treatment
-#' structure, not measurements. Reading them as factors here — once — is what
+#' structure, not measurements. Reading them as factors here, once, is what
 #' keeps every downstream model correct: left as integers, R would silently
 #' fit each as a single-df covariate.
 load_trials <- function(path = here::here("data", "processed", "trials.csv")) {
-  d <- utils::read.csv(path)
+  as_design(utils::read.csv(path))
+}
+
+#' Turn block and nitrogen rate into the factors the model needs.
+as_design <- function(d) {
   d$block <- factor(d$block)
   d$n_rate_f <- factor(d$n_rate)
   d
@@ -61,4 +68,47 @@ treatment_means <- function(model, data) {
   agg$n <- counts$yield
   agg$se <- sqrt(ms_resid / agg$n)
   agg
+}
+
+#' Apply the analysis choices to the raw trial data.
+#'
+#' Flags the waterlogged plots in `is_outlier` and drops rows according to the
+#' switches at the top of R/00-clean-data.R. Raw data is never edited; this
+#' function is the written record of what was left out and why.
+prepare_trials <- function(raw, exclude_waterlogged = FALSE, fertilised_only = FALSE) {
+  raw$is_outlier <- !is.na(raw$note) & raw$note == "waterlogged after storm"
+  keep <- rep(TRUE, nrow(raw))
+  if (exclude_waterlogged) keep <- keep & !raw$is_outlier
+  if (fertilised_only) keep <- keep & raw$n_rate > 0
+  raw[keep, , drop = FALSE]
+}
+
+#' Make sure the analysis is up to date before a chapter uses it.
+#'
+#' Every chapter calls this first. It stops with a plain instruction if a
+#' package is missing, and re-runs run-all.R whenever the raw data or an
+#' analysis script is newer than the results it produced. That is what lets a
+#' student change one line in R/00-clean-data.R and simply click Render.
+ensure_pipeline <- function(root = ".") {
+  deps <- trimws(readLines(file.path(root, "DEPENDENCIES"), warn = FALSE))
+  deps <- deps[nzchar(deps) & !startsWith(deps, "#")]
+  installed <- vapply(deps, function(p) nzchar(system.file(package = p)), logical(1))
+  missing <- deps[!installed]
+  if (length(missing) > 0) {
+    stop(
+      "Some packages are missing (", paste(missing, collapse = ", "), "). ",
+      "Open setup.R and click Source.",
+      call. = FALSE
+    )
+  }
+  outputs <- file.path(root, "data", "processed", c("trials.csv", "fit_report.rds"))
+  inputs <- c(
+    list.files(file.path(root, "data", "raw"), full.names = TRUE),
+    file.path(root, "R", c("00-clean-data.R", "01-fit-models.R", "functions.R")),
+    file.path(root, "run-all.R")
+  )
+  stale <- !all(file.exists(outputs)) ||
+    max(file.mtime(inputs)) > min(file.mtime(outputs))
+  if (stale) source(file.path(root, "run-all.R"), local = new.env())
+  invisible(NULL)
 }

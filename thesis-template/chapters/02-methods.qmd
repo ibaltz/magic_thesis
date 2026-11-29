@@ -5,10 +5,11 @@
 ```{r}
 #| label: setup
 #| include: false
+source("R/functions.R")
+ensure_pipeline()
 library(here)
-source(here("R", "functions.R"))
 trials <- load_trials()
-fit_all <- readRDS(here("data", "processed", "fit_all.rds"))
+fit <- readRDS(here("data", "processed", "fit_report.rds"))
 ```
 
 The trial applied five nitrogen rates (0, 50, 100, 150 and 200 kg ha^-1^) to
@@ -28,9 +29,9 @@ Y_{ij} = \mu + \beta_i + \tau_j + \varepsilon_{ij}
 $$ {#eq-model}
 
 where $\beta_i$ is the effect of block $i$ (four blocks,
-`{r} anova(fit_all)["block", "Df"]` degrees of freedom) and $\tau_j$ the
+`{r} anova(fit)["block", "Df"]` degrees of freedom) and $\tau_j$ the
 effect of nitrogen rate $j$ (five rates,
-`{r} anova(fit_all)["n_rate_f", "Df"]` degrees of freedom). Treating rate as
+`{r} anova(fit)["n_rate_f", "Df"]` degrees of freedom). Treating rate as
 a factor rather than a continuous covariate makes no assumption about the
 shape of the response, which is what allows the plateau in @sec-results to
 emerge from the treatment means rather than being imposed by the model.

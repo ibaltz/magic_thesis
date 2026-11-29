@@ -89,8 +89,8 @@ def expect_in_results(starter: Path, n: int, df_treat: int, df_resid: int) -> No
     if f"n={n}" not in text:
         found = re.findall(r"n=\d+", text)
         raise CheckFailed(f"results chapter should say n = {n}; it says {found[:3]}")
-    if not re.search(rf"F\(?{df_treat},{df_resid}\b", text):
-        found = re.findall(r"F\(?\d+,\d+", text)
+    if not re.search(rf"F\s*\(?{df_treat},{df_resid}\b", text):
+        found = re.findall(r"F\s*\(?\d+,\d+", text)
         raise CheckFailed(
             f"results chapter should report F({df_treat}, {df_resid}); it shows {found[:3]}")
 
@@ -154,7 +154,7 @@ def check_all_combinations(starter: Path) -> None:
 def check_missing_package_message(starter: Path) -> None:
     deps = starter / "DEPENDENCIES"
     original = deps.read_text(encoding="utf-8")
-    deps.write_text(original.rstrip() + " notarealpackage\n", encoding="utf-8")
+    deps.write_text(original.rstrip() + "\nnotarealpackage\n", encoding="utf-8")
     try:
         proc = run(["quarto", "render", "chapters/03-results.qmd", "--to", "html"],
                    starter, expect_ok=False)

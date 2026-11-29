@@ -44,18 +44,18 @@ yield_plot <- function(data, model, highlight_outliers = FALSE) {
     ) +
     geom_line(
       data = means, aes(n_rate, yield),
-      colour = TEAL, linewidth = 0.6, linetype = "22",
+      colour = ACCENT, linewidth = 0.6, linetype = "22",
       position = position_nudge(x = 7)
     ) +
     geom_errorbar(
       data = means,
       aes(n_rate, y = yield, ymin = yield - 1.96 * se, ymax = yield + 1.96 * se),
-      inherit.aes = FALSE, width = 8, colour = TEAL, linewidth = 0.65,
+      inherit.aes = FALSE, width = 8, colour = ACCENT, linewidth = 0.65,
       position = position_nudge(x = 7)
     ) +
     geom_point(
       data = means, aes(n_rate, yield),
-      colour = TEAL, size = 2.4, position = position_nudge(x = 7)
+      colour = ACCENT, size = 2.4, position = position_nudge(x = 7)
     ) +
     scale_x_continuous(breaks = c(0, 50, 100, 150, 200)) +
     scale_y_continuous(limits = c(1.4, 11.4), breaks = seq(2, 10, 2)) +

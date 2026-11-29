@@ -3,12 +3,15 @@
 ```{r}
 #| label: setup
 #| include: false
+source("R/functions.R")
+ensure_pipeline()
 library(here)
-source(here("R", "functions.R"))
-trials <- load_trials()
-clean <- trials[!trials$is_outlier, ]
-fit_all <- readRDS(here("data", "processed", "fit_all.rds"))
-fit_clean <- readRDS(here("data", "processed", "fit_clean.rds"))
+# A sensitivity analysis: always all plots against waterlogged plots
+# excluded, fitted from the raw data whatever the switches say.
+raw <- read.csv(here("data", "raw", "trials.csv"))
+n_waterlogged <- sum(prepare_trials(raw)$is_outlier)
+fit_all <- fit_rcbd(as_design(prepare_trials(raw)))
+fit_clean <- fit_rcbd(as_design(prepare_trials(raw, exclude_waterlogged = TRUE)))
 ```
 
 The plateau at 150 kg ha^-1^ locates the point beyond which nitrogen ceases
@@ -20,7 +23,7 @@ negligible variation
 (@sec-model), as expected on a uniform site; they are retained in the model
 because they are part of the design, not because they proved useful.
 
-Excluding the `{r} sum(trials$is_outlier)` waterlogged plots raises the
+Excluding the `{r} n_waterlogged` waterlogged plots raises the
 variance explained from
 `{r} round(summary(fit_all)$r.squared * 100)`% to
 `{r} round(summary(fit_clean)$r.squared * 100)`% and leaves the ranking of

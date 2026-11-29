@@ -3,13 +3,14 @@
 ```{r}
 #| label: setup
 #| include: false
+source("R/functions.R")
+ensure_pipeline()
 library(here)
 library(ggplot2)
-source(here("R", "functions.R"))
 trials <- load_trials()
-fit_all <- readRDS(here("data", "processed", "fit_all.rds"))
-a <- anova(fit_all)
-means <- treatment_means(fit_all, trials)
+fit <- readRDS(here("data", "processed", "fit_report.rds"))
+a <- anova(fit)
+means <- treatment_means(fit, trials)
 ```
 
 ## Yield response to nitrogen
@@ -39,15 +40,15 @@ response expected of a nitrogen-limited production level [@vankeulen1986]
 ggplot(trials, aes(n_rate, yield)) +
   geom_point(position = position_nudge(x = -7),
              colour = INK, alpha = 0.28, size = 1.6) +
-  geom_line(data = means, aes(n_rate, yield), colour = TEAL,
+  geom_line(data = means, aes(n_rate, yield), colour = ACCENT,
             linewidth = 0.6, linetype = "22",
             position = position_nudge(x = 7)) +
   geom_errorbar(data = means,
                 aes(n_rate, y = yield,
                     ymin = yield - 1.96 * se, ymax = yield + 1.96 * se),
-                inherit.aes = FALSE, width = 8, colour = TEAL,
+                inherit.aes = FALSE, width = 8, colour = ACCENT,
                 linewidth = 0.65, position = position_nudge(x = 7)) +
-  geom_point(data = means, aes(n_rate, yield), colour = TEAL, size = 2.4,
+  geom_point(data = means, aes(n_rate, yield), colour = ACCENT, size = 2.4,
              position = position_nudge(x = 7)) +
   scale_x_continuous(breaks = c(0, 50, 100, 150, 200)) +
   labs(
@@ -57,7 +58,7 @@ ggplot(trials, aes(n_rate, yield)) +
   theme_thesis()
 ```
 
-The model explained `{r} round(summary(fit_all)$r.squared * 100)`% of the
+The model explained `{r} round(summary(fit)$r.squared * 100)`% of the
 variance in yield (@tbl-anova).
 
 ```{r}

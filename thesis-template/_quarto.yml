@@ -1,6 +1,7 @@
 project:
   type: book
   output-dir: _book
+  execute-dir: project   # chunks run from the project folder, whichever file renders
 
 book:
   title: "Nitrogen response of winter wheat"
@@ -25,7 +26,8 @@ execute:
   echo: false
   warning: false
   message: false
-  freeze: auto
+  # No `freeze`: the analysis takes seconds, and a frozen chapter would keep
+  # showing old numbers after you change the data or a script.
 
 format:
   html:
