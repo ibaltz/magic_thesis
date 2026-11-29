@@ -1,0 +1,73 @@
+---
+/** AUTHORED, not generated: figure numbering is document structure, not data,
+ *  so this demo is written by hand (like the citation-style variants). It
+ *  contains no statistics. Listed in the repository README's authored list.
+ */
+import DemoShell from './DemoShell.astro';
+import PaperPage from './PaperPage.astro';
+
+interface Props {
+  id?: string;
+  exercise?: { href: string; label: string };
+}
+const { id = 'renumber', exercise } = Astro.props;
+
+const yieldChunk = [
+  '```{r}',
+  '#| label: fig-yield',
+  '#| fig-cap: "Grain yield by nitrogen rate."',
+  '```',
+];
+const before = [
+  'Mean yield rose to a plateau (@fig-yield).',
+  '',
+  ...yieldChunk,
+].join('\n');
+const after = [
+  'Plot yields varied widely (@fig-distribution).',
+  'Mean yield rose to a plateau (@fig-yield).',
+  '',
+  '```{r}',
+  '#| label: fig-distribution',
+  '#| fig-cap: "Distribution of plot yields."',
+  'hist(trials$yield, main = "", xlab = "Grain yield (t/ha)")',
+  '```',
+  '',
+  ...yieldChunk,
+].join('\n');
+
+const states = [
+  { id: 'one', label: 'one figure', code: before },
+  { id: 'two', label: 'insert a figure before it', code: after },
+];
+---
+
+<DemoShell
+  id={id}
+  title="insert a figure, watch everything renumber"
+  file="chapters/03-results.qmd"
+  states={states}
+  outputLabel="quarto render → Chapter 3 and the list of figures"
+  exercise={exercise}
+>
+  <div data-when="one">
+    <PaperPage inPane={true} header="List of Figures">
+      <p class="lof"><span data-k="lof1">3.1&ensp;Grain yield by nitrogen rate</span></p>
+    </PaperPage>
+    <PaperPage inPane={true} header="3 · Results">
+      <p>Mean yield rose to a plateau (<span class="inline-stat" data-k="ref-yield">Figure 3.1</span>).</p>
+      <p class="figcap-only"><span class="figlabel" data-k="cap-yield">Figure 3.1:</span> Grain yield by nitrogen rate.</p>
+    </PaperPage>
+  </div>
+  <div data-when="two" hidden>
+    <PaperPage inPane={true} header="List of Figures">
+      <p class="lof"><span data-k="lof1">3.1&ensp;Distribution of plot yields</span><br /><span>3.2&ensp;Grain yield by nitrogen rate</span></p>
+    </PaperPage>
+    <PaperPage inPane={true} header="3 · Results">
+      <p>Plot yields varied widely (<span class="inline-stat">Figure 3.1</span>).
+      Mean yield rose to a plateau (<span class="inline-stat" data-k="ref-yield">Figure 3.2</span>).</p>
+      <p class="figcap-only"><span class="figlabel">Figure 3.1:</span> Distribution of plot yields.</p>
+      <p class="figcap-only"><span class="figlabel" data-k="cap-yield">Figure 3.2:</span> Grain yield by nitrogen rate.</p>
+    </PaperPage>
+  </div>
+</DemoShell>

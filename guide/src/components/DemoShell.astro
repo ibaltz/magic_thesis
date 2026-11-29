@@ -32,9 +32,32 @@ const {
   exercise,
 } = Astro.props;
 
+// Mark the lines a student would have edited: a line-level diff (longest
+// common subsequence) against the first state, so inserted lines are marked
+// and the unchanged lines around them are not.
 const base = states[0].code.split('\n');
-const linesFor = (code: string) =>
-  code.split('\n').map((text, i) => ({ text, changed: text !== base[i] }));
+const linesFor = (code: string) => {
+  const next = code.split('\n');
+  const m = base.length;
+  const n = next.length;
+  const lcs = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--)
+    for (let j = n - 1; j >= 0; j--)
+      lcs[i][j] = base[i] === next[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  const kept = new Set<number>();
+  for (let i = 0, j = 0; i < m && j < n; ) {
+    // Ties go to "this line was inserted", so a pasted block is marked whole
+    // even when it repeats a line (a ``` fence) that also exists below it.
+    if (lcs[i][j + 1] === lcs[i][j]) j++;
+    else if (base[i] === next[j]) {
+      kept.add(j);
+      i++;
+      j++;
+    } else if (lcs[i + 1][j] >= lcs[i][j + 1]) i++;
+    else j++;
+  }
+  return next.map((text, j) => ({ text, changed: text.trim() !== '' && !kept.has(j) }));
+};
 ---
 
 <section class="demo" data-demo data-state={initial} aria-label={title}>
@@ -72,8 +95,8 @@ const linesFor = (code: string) =>
         <div class="demo__cmd"><span class="p">$</span> quarto render</div>
       </div>
       <p class="demo__hint">
-        Pick a version above. The highlighted line is the only edit; everything
-        on the right is rebuilt from it.
+        Pick a version above. The highlighted lines are the only edit; everything
+        on the right is rebuilt from them.
       </p>
     </div>
 

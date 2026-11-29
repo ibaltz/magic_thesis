@@ -846,6 +846,9 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .demo__hint { font-size: 13.5px; line-height: 1.6; color: rgba(30, 36, 48, 0.6); margin: 12px 0 0; max-width: none; }
 .demo__out .outpane { min-width: 0; }
 .demo__out .paper { max-width: none; }
+.demo__out .paper + .paper { margin-top: 12px; }
+.paper .lof { font-size: 14px; line-height: 1.8; margin: 0; }
+.paper .figcap-only { font-size: 13.5px; line-height: 1.6; color: rgba(30, 36, 48, 0.7); margin: 0 0 6px; }
 
 .demo__foot {
   display: flex;
@@ -867,13 +870,13 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .demo__try:hover { border-bottom-color: var(--teal); }
 
 /* a number that just changed because the code did */
-.inline-stat.is-changed { animation: stat-changed 1.6s ease-out; border-radius: 3px; }
+[data-k].is-changed { animation: stat-changed 1.6s ease-out; border-radius: 3px; }
 @keyframes stat-changed {
   0%, 35% { background: rgba(154, 103, 0, 0.22); box-shadow: 0 0 0 2px rgba(154, 103, 0, 0.22); }
   100% { background: transparent; box-shadow: 0 0 0 2px transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .inline-stat.is-changed { animation: none; background: rgba(154, 103, 0, 0.18); }
+  [data-k].is-changed { animation: none; background: rgba(154, 103, 0, 0.18); }
 }
 
 /* ---------- footer / back-to-top ---------- */

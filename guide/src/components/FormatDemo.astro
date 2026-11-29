@@ -1,0 +1,54 @@
+---
+/** Inline code decides how a number is reported. Changing the expression in
+ *  one sentence changes what the rendered sentence says, from the same data.
+ *  The printed values are exactly what R prints for each expression.
+ */
+import stats from '../generated/stats.json';
+import DemoShell from './DemoShell.astro';
+import PaperPage from './PaperPage.astro';
+
+interface Props {
+  id?: string;
+  exercise?: { href: string; label: string };
+}
+const { id = 'format', exercise } = Astro.props;
+const s = stats.all;
+
+const states = [
+  {
+    id: 't',
+    label: 'one decimal, t/ha',
+    code: 'Mean grain yield was\n`{r} round(mean(trials$yield), 1)` t/ha.',
+    text: `${s.mean_yield} t/ha`,
+  },
+  {
+    id: 'kg',
+    label: 'kg/ha',
+    code: 'Mean grain yield was\n`{r} round(mean(trials$yield) * 1000)` kg/ha.',
+    text: `${s.mean_yield_kg} kg/ha`,
+  },
+  {
+    id: 'sd',
+    label: 'mean ± SD',
+    code: 'Mean grain yield was\n`{r} round(mean(trials$yield), 1)` ±\n`{r} round(sd(trials$yield), 2)` t/ha.',
+    text: `${s.mean_yield} ± ${s.sd_yield} t/ha`,
+  },
+];
+---
+
+<DemoShell
+  id={id}
+  title="change how a number is reported"
+  file="chapters/03-results.qmd"
+  states={states.map(({ id, label, code }) => ({ id, label, code }))}
+  outputLabel="quarto render → the sentence"
+  exercise={exercise}
+>
+  {states.map(({ id, text }) => (
+    <div data-when={id} hidden={id !== 't'}>
+      <PaperPage inPane={true}>
+        <p>Mean grain yield was <span class="inline-stat" data-k="mean">{text}</span>.</p>
+      </PaperPage>
+    </div>
+  ))}
+</DemoShell>

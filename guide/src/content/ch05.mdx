@@ -12,6 +12,9 @@ import figYield from '../generated/figures/fig-yield.svg?raw';
 import tblAnova from '../generated/tables/tbl-anova.html?raw';
 import tblAnovaGt from '../generated/tables/tbl-anova-gt.html?raw';
 import tblModels from '../generated/tables/tbl-models.html?raw';
+import FormatDemo from '../components/FormatDemo.astro';
+import StyleDemo from '../components/StyleDemo.astro';
+import RenumberDemo from '../components/RenumberDemo.astro';
 
 <Chapter id="ch5" num="05" kicker="// chapter 05" title="Quarto fundamentals: prose and code in one file">
 
@@ -52,6 +55,10 @@ ggplot(trials, aes(n_rate, yield)) +
 </Example>
 
 Change the data, re-render, the figure updates. The magic here is in what you did *not* do: export a PNG, drag it into Word, or renumber anything.
+
+The figure's look lives in code too. Every figure in the template takes its accent colour from one line in `R/functions.R`, so a journal that wants a different house style costs you one edit, not an afternoon of re-exporting:
+
+<StyleDemo id="style" exercise={{ href: '#ex3', label: 'Try it on your own thesis: Exercise 3' }} />
 
 <Sub n="5.2">Markdown in 90 seconds</Sub>
 
@@ -125,6 +132,10 @@ This is the single highest-value feature in the entire workflow. In your prose:
 
 Those two numbers were not typed, not even into this website. They are read from the demo pipeline's `stats.json` at build time, which is exactly the discipline the technique teaches: when the data changes, the sentence changes. Every statistic in your thesis should be inline code or chunk output. If you find yourself typing a number that R computed, stop and inline it. For heavily-used values, compute once in a chunk (`m1_p <- broom::tidy(model1) |> dplyr::filter(term == "n_rate") |> dplyr::pull(p.value)`), then write `` `{r} scales::pvalue(m1_p)` `` in the text.
 
+The expression in the backticks also decides *how* the number is reported. Pick a format below: the sentence is rebuilt from the same data each time, so it can never disagree with the analysis.
+
+<FormatDemo id="format" exercise={{ href: '#ex2', label: 'Try it on your own thesis: Exercise 2' }} />
+
 <Sub n="5.5">Cross-references</Sub>
 
 <table class="spec-table">
@@ -140,6 +151,10 @@ Those two numbers were not typed, not even into this website. They are read from
 </table>
 
 Numbering is automatic and renumbers itself when you reorder chapters. You will never again renumber forty figure references by hand at 02:00.
+
+Here is what that means in practice. Insert a new figure before an existing one, and the old figure becomes Figure 3.2 everywhere: in its caption, in every sentence that refers to it, and in the list of figures.
+
+<RenumberDemo id="renumber" exercise={{ href: '#ex4', label: 'Try it on your own thesis: Exercise 4' }} />
 
 <Sub n="5.6">Tables that update themselves</Sub>
 
