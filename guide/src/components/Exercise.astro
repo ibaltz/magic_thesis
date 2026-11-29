@@ -1,0 +1,43 @@
+---
+/** One hands-on exercise on the student's own copy of the starter thesis.
+ *  Slots: default (the numbered steps), "expect" (what they should see),
+ *  "undo" (how to put it back), "why" (what just happened).
+ */
+interface Props {
+  id: string; // anchor the matching demo links to, e.g. "ex1"
+  n: number;
+  title: string;
+  learn: string; // one line: what this exercise teaches
+  file: string; // the file to open first
+}
+const { id, n, title, learn, file } = Astro.props;
+---
+
+<article class="exercise" id={id}>
+  <header class="exercise__head">
+    <span class="exercise__num">exercise {n}</span>
+    <h3 class="exercise__title">{title}</h3>
+    <p class="exercise__learn">{learn}</p>
+  </header>
+  <div class="exercise__body">
+    <p class="exercise__file">Open <code>{file}</code></p>
+    <slot />
+  </div>
+  {Astro.slots.has('expect') && (
+    <div class="exercise__expect">
+      <span class="exercise__label">what you should now see</span>
+      <slot name="expect" />
+    </div>
+  )}
+  {Astro.slots.has('undo') && (
+    <div class="exercise__undo">
+      <span class="exercise__label">put it back</span>
+      <slot name="undo" />
+    </div>
+  )}
+  {Astro.slots.has('why') && (
+    <div class="exercise__why">
+      <slot name="why" />
+    </div>
+  )}
+</article>

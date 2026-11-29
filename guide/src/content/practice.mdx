@@ -1,0 +1,136 @@
+import Chapter from '../components/Chapter.astro';
+import Exercise from '../components/Exercise.astro';
+import Terminal from '../components/Terminal.astro';
+import stats from '../generated/stats.json';
+
+export const a = stats.all;
+export const c = stats.clean;
+export const f = stats.fertilised;
+
+<Chapter id="practice" kicker="// practice" title="Try it on your own thesis">
+
+The demos on this page let you flip a switch and watch the thesis change. These four exercises let you do the same thing for real, on your own computer, in the starter thesis you downloaded. Each one takes a few minutes. You change one or two lines, click **Render**, and compare what you see with what is described here. Then you put it back.
+
+Before you start, open the starter by double-clicking `thesis.Rproj`, and make sure `setup.R` has run once and shown only ✓ marks. If you have not done that yet, the [starter chapter](#template) walks you through it.
+
+<Exercise id="ex1" n={1} title="Change the data, watch the statistics follow" learn="One switch in the data script changes every statistic in the results paragraph, the figure and the table, all at once." file="R/00-clean-data.R">
+
+1. Near the top of the file you will find two switches. Change the first one from `FALSE` to `TRUE`, so that it reads:
+
+<Terminal title="R/00-clean-data.R" code={`exclude_waterlogged <- TRUE   # TRUE drops the two storm-damaged plots
+fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`} />
+
+2. Save the file (**Ctrl+S**, or **Cmd+S** on a Mac).
+3. Open `chapters/03-results.qmd` and click **Render**. The analysis runs again first, because the data script changed, and then the chapter appears in the Viewer.
+
+<Fragment slot="expect">
+<ul>
+<li>The paragraph now says n&nbsp;=&nbsp;{c.n} instead of {a.n}.</li>
+<li>The nitrogen effect is reported as F({c.df_treatment},&nbsp;{c.df_resid})&nbsp;=&nbsp;{c.f_stat_2dp.toFixed(2)}, partial η²&nbsp;=&nbsp;{c.partial_eta2.toFixed(2)}, with R²&nbsp;=&nbsp;{c.r2.toFixed(3)} and adjusted R²&nbsp;=&nbsp;{c.adj_r2.toFixed(3)}.</li>
+<li>The two very low points at 200 kg/ha, near 2 t/ha, have gone from the figure, and the ANOVA table has {c.df_resid} residual degrees of freedom.</li>
+<li>In the Methods chapter, one sentence now says that the waterlogged plots were excluded.</li>
+</ul>
+<p>Now try the other switch instead: set <code>exclude_waterlogged</code> back to <code>FALSE</code> and <code>fertilised_only</code> to <code>TRUE</code>, save, and render. The nitrogen effect becomes F({f.df_treatment},&nbsp;{f.df_resid})&nbsp;=&nbsp;{f.f_stat_2dp.toFixed(2)}. The first degrees of freedom dropped from {a.df_treatment} to {f.df_treatment} because a whole nitrogen rate left the analysis.</p>
+</Fragment>
+
+<Fragment slot="undo">
+<p>Set both switches back to <code>FALSE</code>, save, and render again. The paragraph returns to n&nbsp;=&nbsp;{a.n} and F({a.df_treatment},&nbsp;{a.df_resid})&nbsp;=&nbsp;{a.f_stat_2dp.toFixed(2)}.</p>
+</Fragment>
+
+<Fragment slot="why">
+<p>None of those numbers is typed anywhere. Each one is a small piece of R code inside the sentence, so when the data changed, every sentence was recalculated. In a Word document you would have had to find and retype about a dozen numbers, and update the figure and the table by hand.</p>
+</Fragment>
+
+</Exercise>
+
+<Exercise id="ex2" n={2} title="Change how a number is reported" learn="The code inside a sentence decides both the value and its format, so a change of units is one edit." file="chapters/03-results.qmd">
+
+1. Find the first sentence of the Results section. In the file it looks like this:
+
+<Terminal title="chapters/03-results.qmd" code={`Mean grain yield across the plots analysed was
+\`{r} round(mean(trials$yield), 1)\` t/ha`} />
+
+2. Change it to report kilograms instead of tonnes. Multiply by 1000, drop the decimal, and change the unit:
+
+<Terminal title="chapters/03-results.qmd" code={`Mean grain yield across the plots analysed was
+\`{r} round(mean(trials$yield) * 1000)\` kg/ha`} />
+
+3. Save and click **Render**.
+
+<Fragment slot="expect">
+<p>The sentence now reads "…was {a.mean_yield_kg} kg/ha" instead of "…was {a.mean_yield} t/ha". The number was converted by R from the same data, not by you.</p>
+</Fragment>
+
+<Fragment slot="undo">
+<p>Change the line back to <code>round(mean(trials$yield), 1)</code> and <code>t/ha</code>, save, and render.</p>
+</Fragment>
+
+<Fragment slot="why">
+<p>Reporting conventions change late: a supervisor prefers kg/ha, a journal wants two decimals. When the format lives in the code, the change happens once and applies everywhere that code is used.</p>
+</Fragment>
+
+</Exercise>
+
+<Exercise id="ex3" n={3} title="Restyle every figure with one line" learn="Figures take their look from shared code, so a new house style is one edit, not a round of re-exporting." file="R/functions.R">
+
+1. Find the line that sets the accent colour:
+
+<Terminal title="R/functions.R" code={`ACCENT <- "#0f766e"`} />
+
+2. Change the colour code to a burnt orange:
+
+<Terminal title="R/functions.R" code={`ACCENT <- "#9a3412"`} />
+
+3. Save, open `chapters/03-results.qmd`, and click **Render**.
+
+<Fragment slot="expect">
+<p>In Figure 3.1, the treatment means, their error bars and the dashed line are now burnt orange. Every figure that uses <code>ACCENT</code> would change the same way, however many your thesis has.</p>
+</Fragment>
+
+<Fragment slot="undo">
+<p>Change the colour back to <code>"#0f766e"</code>, save, and render.</p>
+</Fragment>
+
+<Fragment slot="why">
+<p>Nothing was exported, dragged or pasted. The figure is drawn fresh at every render from the data and the style code, which is also why it can never show an older version of the data than the text next to it.</p>
+</Fragment>
+
+</Exercise>
+
+<Exercise id="ex4" n={4} title="Insert a figure and watch everything renumber" learn="Figures are referred to by label, never by number, so adding one renumbers captions and references automatically." file="chapters/03-results.qmd">
+
+1. Find the paragraph that starts "Mean yield rose from". Put this sentence in front of it, on its own line:
+
+<Terminal title="chapters/03-results.qmd" code={`Plot yields varied widely (@fig-distribution).`} />
+
+2. Just above the existing chunk labelled `fig-yield`, paste this new chunk, leaving an empty line before and after it:
+
+<Terminal title="chapters/03-results.qmd" code={`\`\`\`{r}
+#| label: fig-distribution
+#| fig-cap: "Distribution of plot yields."
+hist(trials$yield, main = "", xlab = "Grain yield (t/ha)")
+\`\`\``} />
+
+3. Save and click **Render**.
+
+<Fragment slot="expect">
+<ul>
+<li>A histogram appears as the new Figure 3.1, and your sentence refers to it as "Figure 3.1".</li>
+<li>The yield figure is now Figure 3.2: in its caption, and in the sentence that refers to it.</li>
+<li>If you render the PDF version, the list of figures at the front is updated as well.</li>
+</ul>
+</Fragment>
+
+<Fragment slot="undo">
+<p>Delete the sentence and the chunk you added, save, and render. The yield figure is Figure 3.1 again.</p>
+</Fragment>
+
+<Fragment slot="why">
+<p>You never typed "Figure 3.1". You wrote <code>@fig-distribution</code> and <code>@fig-yield</code>, and Quarto worked out the numbers. In a thesis with forty figures, that is the difference between one edit and an evening of checking.</p>
+</Fragment>
+
+</Exercise>
+
+If all four worked, you have already done the most important thing this guide teaches: you changed the source, and the document followed. The chapters after this one explain each part in more depth, starting with how the project folder is organised.
+
+</Chapter>

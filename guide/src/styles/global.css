@@ -920,3 +920,29 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .provenance { font-family: var(--font-mono); font-size: 11.5px; color: rgba(30, 36, 48, 0.45); }
 .provenance .ok { color: var(--teal); }
 .provenance .pending { color: var(--gold); }
+
+/* ---------- exercises (practice chapter) ---------- */
+
+.exercise {
+  max-width: 88ch;
+  margin: 0 0 24px;
+  border: 1px solid rgba(30, 36, 48, 0.12);
+  border-radius: 10px;
+  background: #ffffff;
+  scroll-margin-top: 80px;
+}
+.exercise__head { padding: 16px 20px 12px; border-bottom: 1px solid rgba(30, 36, 48, 0.08); }
+.exercise__num { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); }
+.chapter .exercise__title { font-family: var(--font-heading); font-size: 19px; line-height: 1.3; margin: 4px 0 6px; color: var(--ink-strong); }
+.chapter .exercise__learn { font-size: 14.5px; margin: 0; color: rgba(30, 36, 48, 0.65); }
+.exercise__body { padding: 14px 20px 4px; }
+.chapter .exercise__file { font-size: 14.5px; margin: 0 0 10px; }
+.exercise__body ol { margin: 0 0 12px; }
+.exercise__body .term { margin: 6px 0 14px; }
+.exercise__expect, .exercise__undo { padding: 12px 20px; border-top: 1px solid rgba(30, 36, 48, 0.08); }
+.exercise__expect { background: rgba(15, 118, 110, 0.05); }
+.exercise__label { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(30, 36, 48, 0.5); margin-bottom: 6px; }
+.chapter .exercise__expect p, .chapter .exercise__undo p, .chapter .exercise__expect ul { font-size: 14.5px; margin: 0 0 8px; }
+.chapter .exercise__expect ul { padding-left: 20px; }
+.exercise__why { padding: 12px 20px 14px; border-top: 1px solid rgba(30, 36, 48, 0.08); }
+.chapter .exercise__why p { font-size: 14.5px; margin: 0; color: rgba(30, 36, 48, 0.72); }

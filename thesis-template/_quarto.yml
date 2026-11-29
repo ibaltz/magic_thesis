@@ -40,6 +40,8 @@ format:
     documentclass: scrbook
     papersize: a4
     toc: true
+    lof: true   # list of figures, renumbered automatically
+    lot: true   # list of tables
     number-sections: true
     geometry:
       - margin=25mm

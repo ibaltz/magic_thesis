@@ -166,8 +166,58 @@ def check_missing_package_message(starter: Path) -> None:
         deps.write_text(original, encoding="utf-8")
 
 
+def _edit(path: Path, old: str, new: str) -> str:
+    """Apply one exact edit, as the guide's exercise tells a student to; return the original."""
+    original = path.read_text(encoding="utf-8")
+    if original.count(old) != 1:
+        raise CheckFailed(f"exercise text not found exactly once in {path.name}: {old!r}")
+    path.write_text(original.replace(old, new), encoding="utf-8")
+    return original
+
+
+def check_exercises(starter: Path) -> None:
+    """The practice chapter's exercises 2-4, performed exactly as written."""
+    results = starter / "chapters" / "03-results.qmd"
+    functions = starter / "R" / "functions.R"
+
+    # Exercise 2: report kg/ha instead of t/ha.
+    original = _edit(results, "`{r} round(mean(trials$yield), 1)` t/ha",
+                     "`{r} round(mean(trials$yield) * 1000)` kg/ha")
+    try:
+        render(starter, "chapters/03-results.qmd")
+        if not re.search(r"was \d{4} kg/ha", page_text(starter, "chapters/03-results")):
+            raise CheckFailed("exercise 2: the sentence should report the mean in kg/ha")
+    finally:
+        results.write_text(original, encoding="utf-8")
+
+    # Exercise 3: change the accent colour.
+    original = _edit(functions, 'ACCENT <- "#0f766e"', 'ACCENT <- "#9a3412"')
+    try:
+        render(starter, "chapters/03-results.qmd")
+    finally:
+        functions.write_text(original, encoding="utf-8")
+
+    # Exercise 4: insert a figure before fig-yield; fig-yield becomes Figure 3.2.
+    original = _edit(results, "Mean yield rose from",
+                     "Plot yields varied widely (@fig-distribution).\nMean yield rose from")
+    src = results.read_text(encoding="utf-8")
+    chunk = ('```{r}\n#| label: fig-distribution\n#| fig-cap: "Distribution of plot yields."\n'
+             'hist(trials$yield, main = "", xlab = "Grain yield (t/ha)")\n```\n\n')
+    results.write_text(src.replace("```{r}\n#| label: fig-yield", chunk + "```{r}\n#| label: fig-yield", 1),
+                       encoding="utf-8")
+    try:
+        render(starter, "chapters/03-results.qmd")
+        text = page_text(starter, "chapters/03-results")
+        if "Figure 3.2: Grain yield by nitrogen rate" not in text.replace(" :", ":"):
+            raise CheckFailed("exercise 4: the yield figure should now be Figure 3.2")
+        if "Distribution of plot yields" not in text:
+            raise CheckFailed("exercise 4: the new figure's caption is missing")
+    finally:
+        results.write_text(original, encoding="utf-8")
+
+
 CHECKS = [check_first_render, check_switch_updates, check_preview_path,
-          check_all_combinations, check_missing_package_message]
+          check_all_combinations, check_missing_package_message, check_exercises]
 
 
 def main() -> int:
