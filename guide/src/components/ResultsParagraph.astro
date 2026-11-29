@@ -1,0 +1,62 @@
+---
+/** The thesis's results paragraphs for one data state, worded exactly as
+ *  chapters/03-results.qmd words them. Every number comes from the state's
+ *  entry in stats.json. Changeable numbers carry data-k so the demos and
+ *  editors can highlight what moved.
+ */
+interface State {
+  n: number;
+  mean_yield: number;
+  sd_yield: number;
+  df_treatment: number;
+  df_block: number;
+  df_resid: number;
+  f_stat_2dp: number;
+  f_block: number;
+  p_value: string;
+  p_block: string;
+  partial_eta2: number;
+  r2: number;
+  adj_r2: number;
+  treatment_means: Record<string, number>;
+}
+interface Props {
+  s: State;
+}
+const { s } = Astro.props;
+
+const fixed = (x: number, d: number) => x.toFixed(d);
+const pText = (p: string) => (p.startsWith('<') ? `p < ${p.slice(1)}` : `p = ${p}`);
+
+const means = Object.entries(s.treatment_means)
+  .map(([rate, y]) => ({ rate: Number(rate), y }))
+  .sort((a, b) => a.rate - b.rate);
+const low = means[0];
+const peak = means.reduce((m, x) => (x.y > m.y ? x : m));
+const above = means.filter((x) => x.rate > peak.rate);
+---
+
+<p>
+  Mean grain yield across the plots analysed was
+  <span class="inline-stat" data-k="mean">{fixed(s.mean_yield, 1)}</span>&nbsp;t/ha
+  (n&nbsp;=&nbsp;<span class="inline-stat" data-k="n">{s.n}</span>,
+  SD&nbsp;=&nbsp;<span class="inline-stat" data-k="sd">{fixed(s.sd_yield, 2)}</span>).
+  Nitrogen rate had a strong effect on grain yield,
+  <span class="inline-stat" data-k="f">F({s.df_treatment},&nbsp;{s.df_resid})&nbsp;=&nbsp;{fixed(s.f_stat_2dp, 2)}</span>,
+  <span class="inline-stat" data-k="p">{pText(s.p_value)}</span>,
+  partial&nbsp;η²&nbsp;=&nbsp;<span class="inline-stat" data-k="eta">{fixed(s.partial_eta2, 2)}</span>,
+  while blocks accounted for negligible variation,
+  <span class="inline-stat" data-k="fb">F({s.df_block},&nbsp;{s.df_resid})&nbsp;=&nbsp;{fixed(s.f_block, 2)}</span>,
+  <span class="inline-stat" data-k="pb">{pText(s.p_block)}</span>.
+  The model explained
+  <span class="inline-stat" data-k="r2pct">{fixed(s.r2 * 100, 1)}%</span> of the variance in yield
+  (R²&nbsp;=&nbsp;<span class="inline-stat" data-k="r2">{fixed(s.r2, 3)}</span>, adjusted
+  R²&nbsp;=&nbsp;<span class="inline-stat" data-k="adj">{fixed(s.adj_r2, 3)}</span>).
+</p>
+<p>
+  Mean yield rose from <span class="inline-stat" data-k="low">{fixed(low.y, 2)}&nbsp;t/ha at {low.rate}&nbsp;kg/ha</span>
+  {' '}to <span class="inline-stat" data-k="peak">{fixed(peak.y, 2)}&nbsp;t/ha at {peak.rate}&nbsp;kg/ha</span>
+  {above.length > 0
+    ? <Fragment>{' '}and did not increase further at {above.map((x) => x.rate).join(' and ')}&nbsp;kg/ha (<span class="inline-stat" data-k="above">{above.map((x) => fixed(x.y, 2)).join(' and ')}&nbsp;t/ha</span>).</Fragment>
+    : <Fragment>{' '}and was highest at the top rate.</Fragment>}
+</p>

@@ -2,10 +2,31 @@ import Chapter from '../components/Chapter.astro';
 import Exercise from '../components/Exercise.astro';
 import Terminal from '../components/Terminal.astro';
 import stats from '../generated/stats.json';
+import TryEditor from '../components/TryEditor.astro';
+import PaperPage from '../components/PaperPage.astro';
+import FigureOut from '../components/FigureOut.astro';
+import ResultsParagraph from '../components/ResultsParagraph.astro';
+import figAll from '../generated/figures/fig-yield.svg?raw';
+import figClean from '../generated/figures/fig-yield-clean.svg?raw';
+import figFert from '../generated/figures/fig-yield-fertilised.svg?raw';
+import figBoth from '../generated/figures/fig-yield-both.svg?raw';
+import figRust from '../generated/figures/fig-yield-accent.svg?raw';
 
 export const a = stats.all;
 export const c = stats.clean;
 export const f = stats.fertilised;
+export const ex1States = [
+  { id: 'all', s: stats.all, fig: figAll },
+  { id: 'clean', s: stats.clean, fig: figClean },
+  { id: 'fertilised', s: stats.fertilised, fig: figFert },
+  { id: 'both', s: stats.both, fig: figBoth },
+];
+export const ex2States = [
+  { id: 't', value: String(stats.all.mean_yield) },
+  { id: '2dp', value: String(stats.all.mean_yield_2dp) },
+  { id: 'kg', value: String(stats.all.mean_yield_kg) },
+];
+export const figCaption = 'Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals.';
 
 <Chapter id="practice" num="04" kicker="// chapter 04" title="Try it on your own thesis">
 
@@ -23,6 +44,18 @@ fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`} />
 2. Save the file (**Ctrl+S**, or **Cmd+S** on a Mac).
 3. Open `chapters/03-results.qmd` and click **Render**. The analysis runs again first, because the data script changed, and then the chapter appears in the Viewer.
 4. Clicking **Render** rebuilds the chapter you are looking at. To see the Methods chapter change as well, open `chapters/02-methods.qmd` and click **Render** there too, or rebuild every chapter at once by typing `quarto render --to html` in the **Terminal** tab.
+
+<TryEditor id="ex1" kind="switches" file="R/00-clean-data.R" initial="all" code={`exclude_waterlogged <- FALSE  # TRUE drops the two storm-damaged plots
+fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`}>
+  {ex1States.map(({ id, s, fig }) => (
+    <div data-out={id} hidden={id !== 'all'}>
+      <PaperPage inPane={true} header="3 · Results">
+        <ResultsParagraph s={s} />
+        <FigureOut svg={fig} label="Figure 3.1" caption={figCaption} />
+      </PaperPage>
+    </div>
+  ))}
+</TryEditor>
 
 <Fragment slot="expect">
 <ul>
@@ -58,6 +91,17 @@ fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`} />
 
 3. Save and click **Render**.
 
+<TryEditor id="ex2" kind="format" file="chapters/03-results.qmd" initial="t" code={`Mean grain yield across the plots analysed was
+\`{r} round(mean(trials$yield), 1)\` t/ha`}>
+  {ex2States.map(({ id, value }) => (
+    <div data-out={id} hidden={id !== 't'}>
+      <PaperPage inPane={true} header="3 · Results">
+        <p>Mean grain yield across the plots analysed was <span class="inline-stat" data-k="mean">{value}</span> <span data-try-unit>t/ha</span> …</p>
+      </PaperPage>
+    </div>
+  ))}
+</TryEditor>
+
 <Fragment slot="expect">
 <p>The sentence now reads "…was {a.mean_yield_kg} kg/ha" instead of "…was {a.mean_yield} t/ha". The number was converted by R from the same data, not by you.</p>
 </Fragment>
@@ -83,6 +127,21 @@ fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`} />
 <Terminal title="R/functions.R" code={`ACCENT <- "#9a3412"`} />
 
 3. Save, open `chapters/03-results.qmd`, and click **Render**.
+
+<TryEditor id="ex3" kind="accent" file="R/functions.R" initial="teal" code={`# The accent colour of every figure in the thesis. Change it here and every
+# figure follows on the next render (Exercise 3 in the guide).
+ACCENT <- "#0f766e"`}>
+  <div data-out="teal">
+    <PaperPage inPane={true} header="3 · Results">
+      <FigureOut svg={figAll} label="Figure 3.1" caption={figCaption} />
+    </PaperPage>
+  </div>
+  <div data-out="rust" hidden>
+    <PaperPage inPane={true} header="3 · Results">
+      <FigureOut svg={figRust} label="Figure 3.1" caption={figCaption} />
+    </PaperPage>
+  </div>
+</TryEditor>
 
 <Fragment slot="expect">
 <p>In Figure 3.1, the treatment means, their error bars and the dashed line are now burnt orange. Every figure that uses <code>ACCENT</code> would change the same way, however many your thesis has.</p>
@@ -113,6 +172,14 @@ hist(trials$yield, main = "", xlab = "Grain yield (t/ha)")
 \`\`\``} />
 
 3. Save and click **Render**.
+
+<TryEditor id="ex4" kind="figures" file="chapters/03-results.qmd (excerpt)" code={`Mean yield rose to a plateau (@fig-yield).
+
+\`\`\`{r}
+#| label: fig-yield
+#| fig-cap: "Grain yield by nitrogen rate."
+# ... the plotting code ...
+\`\`\``} />
 
 <Fragment slot="expect">
 <ul>

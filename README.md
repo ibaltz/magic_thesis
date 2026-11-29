@@ -134,7 +134,8 @@ of build you are looking at, and the site footer says so.
 `head(trials)`, seed and session-info transcripts are generated. A few
 illustrations are authored by hand because they show a tool rather than
 derive from data: the git and renv terminal sessions, the triage
-error messages, the citation-style variants, and the figure-renumbering demo.
+error messages, the citation-style variants, and the figure-renumbering demo and editor
+(figure numbering is worked out in the browser, as structure rather than data).
 
 ## License
 
