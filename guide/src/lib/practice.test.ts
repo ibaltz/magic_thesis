@@ -61,8 +61,7 @@ test('figures: numbered in chunk order, references resolved', () => {
   );
   assert.deepEqual(before.figures.map((f) => [f.label, f.n]), [['fig-distribution', '3.1'], ['fig-yield', '3.2']]);
   assert.deepEqual(before.text, [
-    'Plot yields varied widely (Figure 3.1).',
-    'Mean yield rose to a plateau (Figure 3.2).',
+    'Plot yields varied widely (Figure 3.1). Mean yield rose to a plateau (Figure 3.2).',
   ]);
 
   const after = numberFigures(`Text (@fig-yield).\n\n${yieldChunk}\n\n${distChunk}`);
@@ -72,4 +71,43 @@ test('figures: numbered in chunk order, references resolved', () => {
 test('figures: an unknown reference prints ?@label, as Quarto does', () => {
   const r = numberFigures(`See @fig-nope and @fig-yield.\n\n${yieldChunk}`);
   assert.deepEqual(r.text, ['See ?@fig-nope and Figure 3.1.']);
+});
+
+// ---- final-review cases ---------------------------------------------------
+
+import { rError } from './practice.ts';
+
+test('accent: commented-out lines are ignored and the last assignment wins, as in R', () => {
+  assert.deepEqual(matchAccent('# ACCENT <- "#0f766e"\nACCENT <- "#9a3412"'), { state: 'rust' });
+  assert.deepEqual(matchAccent('ACCENT <- "#0f766e"\nACCENT <- "#9a3412"'), { state: 'rust' });
+  assert.deepEqual(matchAccent('ACCENT <- "#9a3412"  # was "#0f766e"'), { state: 'rust' });
+});
+
+test('switches: t, NA and NULL are not reported as missing objects', () => {
+  assert.deepEqual(matchSwitches(sw('t', 'FALSE')), { unsupported: true });
+  assert.deepEqual(matchSwitches(sw('NA', 'FALSE')), { unsupported: true });
+  assert.deepEqual(matchSwitches(sw('FALSE', 'NULL')), { unsupported: true });
+});
+
+test('switches: the error reads as the starter prints it', () => {
+  assert.equal(
+    rError("object 'True' not found"),
+    "Error:\n! while running R/00-clean-data.R: object 'True' not found"
+  );
+});
+
+test('format: a unit on the next line, and punctuation kept as typed', () => {
+  assert.deepEqual(matchFormat('was\n`{r} round(mean(trials$yield) * 1000)`\nkg/ha'), { state: 'kg', unit: 'kg/ha' });
+  assert.deepEqual(matchFormat('was `{r} round(mean(trials$yield), 1)` t/ha.'), { state: 't', unit: 't/ha.' });
+});
+
+test('figures: quoted labels and unquoted captions, as Quarto reads them', () => {
+  const r = numberFigures('See @fig-a.\n\n```{r}\n#| label: "fig-a"\n#| fig-cap: Unquoted caption.\n```');
+  assert.deepEqual(r.figures, [{ label: 'fig-a', n: '3.1', cap: 'Unquoted caption.' }]);
+  assert.deepEqual(r.text, ['See Figure 3.1.']);
+});
+
+test('figures: lines without a blank line between them form one paragraph', () => {
+  const r = numberFigures(`Plot yields varied widely (@fig-yield).\nMean yield rose to a plateau.\n\nNext paragraph.\n\n${yieldChunk}`);
+  assert.deepEqual(r.text, ['Plot yields varied widely (Figure 3.1). Mean yield rose to a plateau.', 'Next paragraph.']);
 });
