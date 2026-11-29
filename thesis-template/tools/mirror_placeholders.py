@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Placeholder artifact generator — a Python mirror of the R pipeline.
+"""Placeholder artifact generator: a Python mirror of the R pipeline.
 
 WHY THIS EXISTS
 ---------------
@@ -302,7 +302,7 @@ class Rcbd:
 
 
 def fit_no_block(rows: list[dict]) -> tuple[list[float], float, float, float]:
-    """yield ~ factor(n_rate) only — the second column of the model table."""
+    """yield ~ factor(n_rate) only: the second column of the model table."""
     y = [r["yield"] for r in rows]
     n = len(rows)
     _, sse_null = ols(design(rows, ["1"]), y)
@@ -321,11 +321,12 @@ def fit_no_block(rows: list[dict]) -> tuple[list[float], float, float, float]:
 FIG_W, FIG_H = 660, 420
 PAD = {"l": 68, "r": 18, "t": 16, "b": 56}
 INK = "#1e2430"
-TEAL = "#0f766e"
+ACCENT = "#0f766e"
+ALT_ACCENT = "#9a3412"  # Exercise 3's alternative accent colour
 GOLD = "#9a6700"
 
 
-def svg_figure(fit: Rcbd, *, highlight_outliers: bool) -> str:
+def svg_figure(fit: Rcbd, *, highlight_outliers: bool, accent: str = ACCENT) -> str:
     plot_w = FIG_W - PAD["l"] - PAD["r"]
     plot_h = FIG_H - PAD["t"] - PAD["b"]
     x_min, x_max = -12, 212
@@ -391,7 +392,7 @@ def svg_figure(fit: Rcbd, *, highlight_outliers: bool) -> str:
         f"{px(v) + 7:.1f},{py(fit.group_mean[v]):.1f}" for v in fit.rates
     )
     parts.append(
-        f'<polyline points="{pts}" fill="none" stroke="{TEAL}" '
+        f'<polyline points="{pts}" fill="none" stroke="{accent}" '
         'stroke-width="1.6" stroke-dasharray="4 3"/>'
     )
 
@@ -402,15 +403,15 @@ def svg_figure(fit: Rcbd, *, highlight_outliers: bool) -> str:
         half = 1.96 * fit.group_se[v]
         parts.append(
             f'<line x1="{cx:.1f}" y1="{py(m - half):.1f}" x2="{cx:.1f}" '
-            f'y2="{py(m + half):.1f}" stroke="{TEAL}" stroke-width="1.8"/>'
+            f'y2="{py(m + half):.1f}" stroke="{accent}" stroke-width="1.8"/>'
         )
         for end in (m - half, m + half):
             parts.append(
                 f'<line x1="{cx - 4:.1f}" y1="{py(end):.1f}" x2="{cx + 4:.1f}" '
-                f'y2="{py(end):.1f}" stroke="{TEAL}" stroke-width="1.8"/>'
+                f'y2="{py(end):.1f}" stroke="{accent}" stroke-width="1.8"/>'
             )
         parts.append(
-            f'<circle cx="{cx:.1f}" cy="{py(m):.1f}" r="4.2" fill="{TEAL}"/>'
+            f'<circle cx="{cx:.1f}" cy="{py(m):.1f}" r="4.2" fill="{accent}"/>'
         )
 
     for gx in N_RATES:
@@ -647,7 +648,7 @@ SESSION_INFO_PLACEHOLDER = """\
  modelsummary   (CI)                      CRAN
  svglite        (CI)                      CRAN
 
- [placeholder — the authoritative transcript is captured by the R
+ [placeholder: the authoritative transcript is captured by the R
   pipeline in CI via sessioninfo::session_info()]
 """
 
@@ -665,8 +666,14 @@ def stats_for(fit: Rcbd) -> dict:
         "p_value": fmt_p(fit.p_treat),
         "f_block": round(fit.f_block, 2),
         "p_block": fmt_p(fit.p_block),
+        "f_stat_2dp": round(fit.f_treat, 2),
+        "partial_eta2": round(fit.ss_treat / (fit.ss_treat + fit.ss_resid), 2),
         "r2": round(fit.r2, 3),
+        "adj_r2": round(1 - (1 - fit.r2) * (fit.n - 1) / fit.df_resid, 3),
         "rmse": round(fit.rmse, 2),
+        "mean_yield_kg": round(fit.mean_yield * 1000),
+        "rate_min": min(fit.rates),
+        "rate_max": max(fit.rates),
         "treatment_means": {str(k): round(v, 2) for k, v in fit.group_mean.items()},
     }
 
@@ -674,8 +681,10 @@ def stats_for(fit: Rcbd) -> dict:
 def build(out_dir: Path) -> None:
     rows = load_rows()
     clean = [r for r in rows if r["plot_id"] not in {o["plot_id"] for o in OUTLIERS}]
+    fertilised = [r for r in rows if r["n_rate"] > 0]
     fit_all = Rcbd(rows)
     fit_clean = Rcbd(clean)
+    fit_fertilised = Rcbd(fertilised)
 
     figures = out_dir / "figures"
     tables = out_dir / "tables"
@@ -689,10 +698,19 @@ def build(out_dir: Path) -> None:
     (figures / "fig-yield-clean.svg").write_text(
         svg_figure(fit_clean, highlight_outliers=False), encoding="utf-8"
     )
+    (figures / "fig-yield-fertilised.svg").write_text(
+        svg_figure(fit_fertilised, highlight_outliers=True), encoding="utf-8"
+    )
+    (figures / "fig-yield-accent.svg").write_text(
+        svg_figure(fit_all, highlight_outliers=True, accent=ALT_ACCENT), encoding="utf-8"
+    )
 
     (tables / "tbl-anova.html").write_text(table_kable(fit_all), encoding="utf-8")
     (tables / "tbl-anova-clean.html").write_text(
         table_kable(fit_clean), encoding="utf-8"
+    )
+    (tables / "tbl-anova-fertilised.html").write_text(
+        table_kable(fit_fertilised), encoding="utf-8"
     )
     (tables / "tbl-anova-gt.html").write_text(table_gt(fit_all), encoding="utf-8")
     (tables / "tbl-models.html").write_text(
@@ -708,6 +726,8 @@ def build(out_dir: Path) -> None:
     all_stats = stats_for(fit_all)
     clean_stats = stats_for(fit_clean)
     clean_stats["n_excluded"] = len(OUTLIERS)
+    fertilised_stats = stats_for(fit_fertilised)
+    fertilised_stats["n_excluded"] = len(rows) - len(fertilised)
 
     stats = {
         "_note": (
@@ -723,6 +743,7 @@ def build(out_dir: Path) -> None:
         },
         "all": all_stats,
         "clean": clean_stats,
+        "fertilised": fertilised_stats,
         "n_rates": N_RATES,
     }
     (out_dir / "stats.json").write_text(
