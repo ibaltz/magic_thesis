@@ -2,11 +2,12 @@
 # website around it. This is the framework's own reproducibility drill run as
 # CI: a fresh machine clones the repo and regenerates everything from scratch.
 #
-# Job 1 (render-artifacts): R + Quarto. Runs the thesis pipeline, renders the
-#   book, and commits refreshed guide/src/generated/ artifacts back to the
-#   branch (so local dev, with or without R, always has the real numbers).
-# Job 2 (build-site): Node only. Builds the guide's site from those artifacts
-#   and deploys to GitHub Pages on pushes to main.
+# Job 1 (render-artifacts): R + Quarto. Runs the thesis pipeline, exports the
+#   site's artifacts, checks the Python mirror agrees, tests the student
+#   starter, renders the book, and commits refreshed guide/src/generated/
+#   artifacts back to the branch.
+# Job 2 (build-site): Node only. Builds the guide's site from those artifacts,
+#   adds the starter ZIP, and deploys to GitHub Pages on pushes to main.
 
 name: build
 
@@ -51,11 +52,23 @@ jobs:
 
       - uses: quarto-dev/quarto-actions/setup@v2
 
-      - name: Run the analysis pipeline (raw data → site artifacts)
+      - name: Run the analysis pipeline, then export the site's artifacts
         working-directory: thesis-template
-        run: Rscript run-all.R
+        run: |
+          Rscript run-all.R
+          Rscript R/02-export-site-artifacts.R
 
-      - name: Render the demo thesis (proof it builds — and the showcase)
+      - name: Check the R export and the Python mirror agree
+        working-directory: thesis-template
+        run: |
+          python3 tools/mirror_placeholders.py --out "$RUNNER_TEMP/mirror"
+          python3 tools/check_writers_agree.py ../guide/src/generated "$RUNNER_TEMP/mirror"
+
+      - name: Test the student starter (first render, switches, every state)
+        working-directory: thesis-template
+        run: python3 tools/test_starter.py
+
+      - name: Render the demo thesis (proof it builds, and the showcase)
         working-directory: thesis-template
         run: |
           quarto render --to html
@@ -78,7 +91,7 @@ jobs:
           git add guide/src/generated
           if git diff --cached --quiet; then
             echo "committed=false" >> "$GITHUB_OUTPUT"
-            echo "artifacts unchanged — nothing to commit"
+            echo "artifacts unchanged, nothing to commit"
           else
             git commit -m "ci: regenerate example artifacts from raw data"
             git push
@@ -108,6 +121,9 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      - name: Build the starter ZIP students download
+        run: python3 thesis-template/tools/build_starter.py --out guide/dist/magic-thesis-starter.zip
 
       - name: Serve the rendered demo thesis at /thesis/
         uses: actions/download-artifact@v8

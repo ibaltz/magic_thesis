@@ -40,7 +40,9 @@ def main(r_dir: Path, py_dir: Path) -> int:
     compare(r_stats, py_stats, "", problems)
 
     def files(d: Path) -> set[str]:
-        return {p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_file()}
+        # README.md is the hand-written note in guide/src/generated/, not output.
+        return {p.relative_to(d).as_posix() for p in d.rglob("*")
+                if p.is_file() and p.name != "README.md"}
 
     for name in sorted(files(r_dir) ^ files(py_dir)):
         problems.append(f"file {name}: written by only one writer")
