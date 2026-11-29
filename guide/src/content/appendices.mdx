@@ -83,7 +83,6 @@ execute:
   echo: false
   warning: false
   message: false
-  freeze: auto
 
 format:
   pdf:
@@ -113,16 +112,15 @@ format:
   prefix="d"
   note="progress is saved in your browser"
   items={[
-    'Install R, RStudio, Quarto, TinyTeX, Git, Zotero + Better BibTeX (<a href="#ch2">Ch. 2</a>)',
-    '<code>git config</code> name/email; GitHub account; <code>usethis</code> token (<a href="#ch2">Ch. 2</a>)',
-    '<code>quarto create project book thesis</code>; render the skeleton (<a href="#ch6">Ch. 6</a>)',
-    'Create folder structure: <code>R/</code>, <code>data/raw/</code>, <code>data/processed/</code>, <code>figures/</code> (<a href="#ch3">Ch. 3</a>)',
-    '<code>renv::init()</code> (<a href="#ch3">Ch. 3</a>)',
-    '<code>usethis::use_git()</code>; <code>usethis::use_github(private = TRUE)</code>; set <code>.gitignore</code> (<a href="#ch4">Ch. 4</a>)',
-    'BBT citation key formula; auto-export <code>references.bib</code> with <em>Keep updated</em> (<a href="#ch7">Ch. 7</a>)',
-    'Download your <code>.csl</code> style; wire into <code>_quarto.yml</code> (<a href="#ch7">Ch. 7</a>)',
-    'Configure university formatting with dummy text (<a href="#ch6">Ch. 6</a>)',
-    'First commit, first push, first render: you are operational',
+    'Install R, RStudio, Quarto (+ TinyTeX for PDF), Zotero + Better BibTeX (<a href="#install">Ch. 2</a>)',
+    'Download the starter, open <code>thesis.Rproj</code>, run <code>setup.R</code>, render it once (<a href="#starter">Ch. 3</a>)',
+    'Do the four practice exercises (<a href="#practice">Ch. 4</a>)',
+    'Set your title and name in <code>_quarto.yml</code> (<a href="#book">Ch. 7</a>)',
+    'Put your raw data in <code>data/raw/</code> and adapt <code>R/00-clean-data.R</code> (<a href="#structure">Ch. 5</a>)',
+    'BBT citation key formula; auto-export <code>references.bib</code> with <em>Keep updated</em> (<a href="#zotero">Ch. 8</a>)',
+    'Download your <code>.csl</code> style; wire it into <code>_quarto.yml</code> (<a href="#zotero">Ch. 8</a>)',
+    'Configure university formatting with dummy text (<a href="#book">Ch. 7</a>)',
+    'Optional: set up Git and a private GitHub copy (<a href="#git">Ch. 11</a>)',
   ]}
 />
 

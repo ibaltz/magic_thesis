@@ -2,31 +2,33 @@
 import Base from '../layouts/Base.astro';
 import stats from '../generated/stats.json';
 
-import Ch01 from '../content/ch01.mdx';
-import Ch02 from '../content/ch02.mdx';
-import GetTemplate from '../content/template.mdx';
+import Why from '../content/why.mdx';
+import Install from '../content/install.mdx';
+import Starter from '../content/starter.mdx';
 import Practice from '../content/practice.mdx';
-import Ch03 from '../content/ch03.mdx';
-import Ch04 from '../content/ch04.mdx';
-import Ch05 from '../content/ch05.mdx';
-import Ch06 from '../content/ch06.mdx';
-import Ch07 from '../content/ch07.mdx';
-import Ch08 from '../content/ch08.mdx';
-import Ch09 from '../content/ch09.mdx';
-import Ch10 from '../content/ch10.mdx';
+import Structure from '../content/structure.mdx';
+import Quarto from '../content/quarto.mdx';
+import Book from '../content/book.mdx';
+import Zotero from '../content/zotero.mdx';
+import Pipeline from '../content/pipeline.mdx';
+import Word from '../content/word.mdx';
+import Git from '../content/git.mdx';
+import Workflow from '../content/workflow.mdx';
 import Appendices from '../content/appendices.mdx';
 
 const contents = [
-  { href: '#ch1', num: '01', title: 'Why bother? The case for reproducibility' },
-  { href: '#ch2', num: '02', title: 'Installing the toolkit: one hour, once' },
-  { href: '#ch3', num: '03', title: 'One folder to rule them all' },
-  { href: '#ch4', num: '04', title: 'Git for people who write theses' },
-  { href: '#ch5', num: '05', title: 'Quarto fundamentals' },
-  { href: '#ch6', num: '06', title: 'Your thesis as a Quarto book' },
-  { href: '#ch7', num: '07', title: 'Zotero: citations that manage themselves' },
-  { href: '#ch8', num: '08', title: 'Managing the analysis pipeline' },
-  { href: '#ch9', num: '09', title: 'The supervisor problem: living with Word' },
-  { href: '#ch10', num: '10', title: 'The daily workflow, assembled' },
+  { href: '#why', num: '01', title: 'Why bother? The case for reproducibility' },
+  { href: '#install', num: '02', title: 'Installing the toolkit: one hour, once' },
+  { href: '#starter', num: '03', title: 'Get the starter thesis' },
+  { href: '#practice', num: '04', title: 'Try it on your own thesis' },
+  { href: '#structure', num: '05', title: 'One folder to rule them all' },
+  { href: '#quarto', num: '06', title: 'Quarto fundamentals' },
+  { href: '#book', num: '07', title: 'Your thesis as a Quarto book' },
+  { href: '#zotero', num: '08', title: 'Zotero: citations that manage themselves' },
+  { href: '#pipeline', num: '09', title: 'Managing the analysis pipeline' },
+  { href: '#word', num: '10', title: 'The supervisor problem: living with Word' },
+  { href: '#git', num: '11', title: 'Protect your work with Git (optional)' },
+  { href: '#workflow', num: '12', title: 'The daily workflow, assembled' },
 ];
 
 const authoritative = stats.provenance?.authoritative;
@@ -53,7 +55,7 @@ const thesisUrl = base + 'thesis/';
         numbers.
       </p>
       <div class="hero__actions">
-        <a href="#ch2" class="btn btn--primary">$ install the toolkit</a>
+        <a href="#install" class="btn btn--primary">$ install the toolkit</a>
         <a href="#apx-a" class="btn btn--ghost">cheatsheet</a>
         <a href={thesisUrl} class="btn btn--ghost">the end result →</a>
       </div>
@@ -89,31 +91,29 @@ const thesisUrl = base + 'thesis/';
       <a href="#apx" class="manifest__item">
         <span class="manifest__num manifest__num--gold">A–D</span>Appendices: copy-paste templates
       </a>
-      <a href="#template" class="manifest__item">
-        <span class="manifest__num">&lt;/&gt;</span>Get the template: a working thesis to start from
-      </a>
     </div>
     <p class="manifest__who">
       <strong>Who this is for.</strong> Graduate students and researchers who
-      analyse data in R, or are willing to. No prior experience with Git,
-      Quarto, or the command line is needed; every step is shown. Read
-      chapters 1–3 in order and do the setup once; each later chapter is
-      self-contained.
+      analyse data in R, or are willing to learn. You do not need any experience
+      with Quarto, Git or the command line; every step is shown. Read chapters
+      1 to 4 in order: they take you from nothing installed to a thesis you
+      have changed yourself. Each later chapter stands on its own, and Git
+      (Chapter 11) is optional.
     </p>
   </section>
 
-  <Ch01 />
-  <Ch02 />
-  <GetTemplate />
+  <Why />
+  <Install />
+  <Starter />
   <Practice />
-  <Ch03 />
-  <Ch04 />
-  <Ch05 />
-  <Ch06 />
-  <Ch07 />
-  <Ch08 />
-  <Ch09 />
-  <Ch10 />
+  <Structure />
+  <Quarto />
+  <Book />
+  <Zotero />
+  <Pipeline />
+  <Word />
+  <Git />
+  <Workflow />
   <Appendices />
 
   <footer class="footer">

@@ -1,0 +1,136 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import ConsoleOut from '../components/ConsoleOut.astro';
+import DiffBlock from '../components/DiffBlock.astro';
+import Example from '../components/Example.astro';
+import OutPane from '../components/OutPane.astro';
+
+<Chapter id="git" num="11" kicker="// chapter 11" title="Protect your work with Git (optional)">
+
+Everything so far works without Git. Your thesis rebuilds itself whether or not you use it. This chapter is about something else: keeping a safe, searchable history of your work, and a copy of it away from your laptop. Many students add it a few weeks in, once the rest feels familiar, and that is a perfectly good time.
+
+Git has a reputation for being complicated because most tutorials are written for software teams. Writing a thesis on your own needs only a small part of it. Think of Git as a **save-point system**: every so often you save a snapshot of the whole project with a short note saying what changed. Those snapshots are your project's history. **GitHub** keeps a private copy of that history online, so a lost or broken laptop costs you nothing.
+
+<div class="panel" aria-label="A commit history timeline">
+  <div class="panel__label">your thesis, as save points</div>
+  <div class="timeline">
+    <div class="timeline__node"><span class="timeline__dot"></span><span class="timeline__cap">start project</span></div>
+    <span aria-hidden="true" class="timeline__line"></span>
+    <div class="timeline__node"><span class="timeline__dot"></span><span class="timeline__cap">clean data</span></div>
+    <span aria-hidden="true" class="timeline__line"></span>
+    <div class="timeline__node"><span class="timeline__dot"></span><span class="timeline__cap">draft results</span></div>
+    <span aria-hidden="true" class="timeline__line"></span>
+    <div class="timeline__node"><span class="timeline__dot timeline__dot--tag"></span><span class="timeline__cap timeline__cap--tag">⚑ sent to supervisor</span></div>
+    <span aria-hidden="true" class="timeline__line"></span>
+    <div class="timeline__node"><span class="timeline__dot timeline__dot--fill"></span><span class="timeline__cap">today</span></div>
+  </div>
+</div>
+
+You will do three things: **commit** (save a snapshot with a note), **push** (send it to GitHub), and now and then **look back**. All three are buttons in RStudio.
+
+<Sub n="11.1">Install Git and introduce yourself (once)</Sub>
+
+- **Windows:** download Git from [git-scm.com](https://git-scm.com) and run the installer. It asks a lot of questions; the default answer is right for every one of them.
+- **macOS:** open the *Terminal* app and type `git --version`. If Git is missing, macOS offers to install it for you.
+- **Linux:** install the `git` package with your distribution's package manager.
+
+Restart RStudio, then tell Git who you are. Every snapshot is labelled with this name and email. In RStudio's **Terminal** tab:
+
+<Terminal title="terminal" code={`git config --global user.name "Your Name"
+git config --global user.email "you@university.edu"
+git config --global init.defaultBranch main`} />
+
+<Sub n="11.2">Create a GitHub account and connect RStudio (once)</Sub>
+
+Create a free account at [github.com](https://github.com), using the same email address as above. Students can apply for the free Student Developer Pack, but you do not need it: private repositories are free for everyone. Your thesis will live in a **private** repository that nobody can see unless you invite them.
+
+RStudio needs permission to send your work to GitHub. The `usethis` package sets this up. In the **Console**:
+
+<Terminal title="R console" code={`install.packages("usethis")
+usethis::create_github_token()   # opens GitHub in your browser
+gitcreds::gitcreds_set()         # paste the token when asked`} />
+
+The first command opens a GitHub page that creates a *token*, a long password RStudio uses on your behalf. Keep the suggested settings, click **Generate token** at the bottom, and copy it. Then run the second command and paste the token when it asks. You do this once per computer.
+
+<Sub n="11.3">Turn your thesis into a repository</Sub>
+
+With your thesis project open in RStudio, run these two lines in the **Console**. The first starts the history; the second creates the private copy on GitHub and sends your first snapshot there.
+
+<Terminal title="R console" code={`usethis::use_git()                    # start keeping a history of this folder
+usethis::use_github(private = TRUE)   # create the private copy on GitHub`} />
+
+RStudio restarts and a **Git** tab appears in the top-right pane. From now on that tab is all you need.
+
+Before your first real snapshot, decide one thing: **is your data sensitive?** If it contains patient records, personal details or confidential company data, it must not go to GitHub. Add a line reading `data/` to the `.gitignore` file in your project, and back the data up through your university's approved storage instead. The starter's `.gitignore` already leaves out everything that can be rebuilt; [Appendix B](#apx-b) explains each line. If your data is small and not sensitive, keeping it in Git is the simplest choice.
+
+<Sub n="11.4">The daily habit: commit and push</Sub>
+
+At every natural pause (the end of a writing session, a finished analysis step, the moment before you try something risky), save a snapshot:
+
+1. In the **Git** tab, tick the **Staged** box next to each changed file.
+2. Click **Commit**. A window opens showing exactly what changed.
+3. Type a short message describing the change, and click **Commit**.
+4. Click **Push** (the green up arrow) to send it to GitHub.
+
+**Write messages your future self can search.** "stuff" and "changes" tell you nothing in six months. "Rewrite methods §2.3 after supervisor comments" is a bookmark you will be glad of. Over a few months, the history reads like a diary of your thesis:
+
+<Example>
+  <div slot="source">
+    <Terminal title="the same in the terminal, if you prefer" code={`git add -A
+git commit -m "Add mixed model for trial 2; fix outlier filter"
+git push`} />
+  </div>
+  <OutPane slot="output" label="months later: the History window">
+    <ConsoleOut title="git log --oneline" text={`f3a91c2 Add mixed model for trial 2; fix outlier filter
+b7e04d1 Rewrite methods §2.3 after supervisor comments
+9c12aef Draft discussion §4.2; add residual diagnostics figure
+5d88b30 Exclude waterlogged plots; rerun everything
+21c7f95 First full render: Word and web versions build cleanly
+a4f0e11 Start thesis from the Magic Thesis starter`} />
+  </OutPane>
+</Example>
+
+Committing once a day when you are working, and pushing every time you commit, costs under a minute a day.
+
+<Sub n="11.5">Looking back and undoing</Sub>
+
+- **See the history:** click the clock icon in the Git tab. Click any snapshot to see what changed in it.
+- **Throw away changes you have not committed yet:** select the file in the Git tab, then choose **More → Revert**. The file goes back to its last snapshot.
+- **Bring back an older version of a file:** find the snapshot in the history, then use the terminal: `git checkout <snapshot-id> -- chapters/02-methods.qmd`. Commit afterwards to keep it.
+
+<Sub n="11.6">Milestones: marking the version you sent</Sub>
+
+When you send a draft to your supervisor or submit to your committee, it helps to mark that exact snapshot with a name. This needs the terminal, and it is worth the two lines:
+
+<Terminal title="terminal" code={`git tag -a draft-supervisor-2026-09 -m "Draft sent to supervisor"
+git push --tags`} />
+
+Months later, "which version did the committee read?" has a precise answer, and you can see every change to a chapter since then:
+
+<Example stack={true}>
+  <div slot="source">
+    <Terminal title="terminal" code={`git diff draft-supervisor-2026-09 -- chapters/03-results.qmd`} />
+  </div>
+  <div slot="output">
+    <DiffBlock title="git diff · what changed since the committee draft" diff={`diff --git a/chapters/03-results.qmd b/chapters/03-results.qmd
+--- a/chapters/03-results.qmd
++++ b/chapters/03-results.qmd
+@@ -12,9 +12,9 @@
+ ## Yield response to nitrogen
+ 
+-Grain yield increased with nitrogen rate across the full
+-range tested (@fig-yield), suggesting a linear response.
++Grain yield increased with nitrogen rate up to 150 kg/ha
++and plateaued beyond it (@fig-yield), consistent with
++@vankeulen1986.
+ 
+-The model explained 62% of the variance in yield.
++The model explained \`{r} round(summary(fit)$r.squared * 100)\`%
++of the variance in yield (@tbl-anova).`} />
+  </div>
+</Example>
+
+That is nearly all the Git a thesis needs. Branches, merges and pull requests are useful in teams; on your own you can ignore them, and your work is no less safe for it.
+
+</Chapter>

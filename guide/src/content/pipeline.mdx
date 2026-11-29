@@ -7,11 +7,11 @@ import OutPane from '../components/OutPane.astro';
 import seedRuns from '../generated/console/seed-runs.txt?raw';
 import sessionInfo from '../generated/console/session-info.txt?raw';
 
-<Chapter id="ch8" num="08" kicker="// chapter 08" title="Managing the analysis pipeline">
+<Chapter id="pipeline" num="09" kicker="// chapter 09" title="Managing the analysis pipeline">
 
 The chapters so far make your *document* reproducible. This chapter makes the *analysis behind it* trustworthy.
 
-<Sub n="8.1">Separate slow analysis from fast writing</Sub>
+<Sub n="9.1">Separate slow analysis from fast writing</Sub>
 
 Do not fit your four-hour Bayesian model inside a thesis chunk. Split the pipeline: **scripts in `R/`** (numbered: `00-clean-data.R`, `01-fit-models.R`) do heavy computation and save results; **thesis chunks** load those results and present them.
 
@@ -21,15 +21,15 @@ saveRDS(model1, here("data", "processed", "model1.rds"))
 # in the thesis chunk: load and present it
 model1 <- readRDS(here("data", "processed", "model1.rds"))`} />
 
-Rendering stays fast; the full pipeline is still reproducible by running the numbered scripts in order. Document that order in `README.md`, or automate it with a `run-all.R` that sources each script in sequence. When the pipeline grows complex, the `targets` package automates dependency tracking: it re-runs only what changed, like `freeze: auto` for your analysis. Adopt it when numbered scripts start feeling fragile; do not start there.
+Rendering stays fast; the full pipeline is still reproducible by running the numbered scripts in order. Document that order in `README.md`, or automate it with a `run-all.R` that sources each script in sequence. When the pipeline grows complex, the `targets` package automates dependency tracking: it re-runs only the steps whose inputs changed. Adopt it when numbered scripts start feeling fragile; do not start there.
 
-<Sub n="8.2">Randomness: set the seed</Sub>
+<Sub n="9.2">Randomness: set the seed</Sub>
 
 Any stochastic step (bootstrapping, MCMC, simulations, `sample()`) must be preceded by `set.seed(<any fixed number>)` so results are identical on every run. One seed at the top of each script is enough. Here is the proof, a bootstrap run twice:
 
 <ConsoleOut title="R console · same seed, same universe" text={seedRuns} />
 
-<Sub n="8.3">Record the computational environment</Sub>
+<Sub n="9.3">Record the computational environment</Sub>
 
 Add a final chunk to your thesis, in an appendix chapter: `sessioninfo::session_info()`. It prints R version, platform, and every loaded package with its version: the forensic record that, combined with `renv.lock`, lets anyone reconstruct your environment years later:
 
@@ -37,7 +37,7 @@ Add a final chunk to your thesis, in an appendix chapter: `sessioninfo::session_
 
 Some examination committees now explicitly ask for this; being able to say "Appendix D, and the lockfile is in the repository" is a quiet flex.
 
-<Sub n="8.4">The reproducibility drill</Sub>
+<Sub n="9.4">The reproducibility drill</Sub>
 
 <div class="steps">
   <div class="steps__card"><div class="steps__label">step 1</div><div class="steps__body">Commit everything and push.</div></div>

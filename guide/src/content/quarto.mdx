@@ -16,11 +16,11 @@ import FormatDemo from '../components/FormatDemo.astro';
 import StyleDemo from '../components/StyleDemo.astro';
 import RenumberDemo from '../components/RenumberDemo.astro';
 
-<Chapter id="ch5" num="05" kicker="// chapter 05" title="Quarto fundamentals: prose and code in one file">
+<Chapter id="quarto" num="06" kicker="// chapter 06" title="Quarto fundamentals: prose and code in one file">
 
 A Quarto file (`.qmd`) is plain text with three ingredients: a YAML header, Markdown prose, and executable code chunks.
 
-<Sub n="5.1">Anatomy of a `.qmd`</Sub>
+<Sub n="6.1">Anatomy of a `.qmd`</Sub>
 
 The pane on the left is a complete, working chapter file. The pane on the right is what `quarto render` makes of it, including the figure, which is *drawn at build time* from data:
 
@@ -48,7 +48,7 @@ ggplot(trials, aes(n_rate, yield)) +
   <OutPane slot="output" label="quarto render → _book/Thesis.pdf">
     <PaperPage inPane={true} header="3 · Results" page="47">
       <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
-      <p>Grain yield increased with nitrogen rate up to 150 kg/ha (<a class="xref" href="#ch5">Figure&nbsp;3.2</a>), consistent with Van Keulen (1986).</p>
+      <p>Grain yield increased with nitrogen rate up to 150 kg/ha (<a class="xref" href="#quarto">Figure&nbsp;3.2</a>), consistent with Van Keulen (1986).</p>
       <FigureOut svg={figYield} label="Figure 3.2" caption="Grain yield by nitrogen rate. Treatment means with 95% confidence intervals." />
     </PaperPage>
   </OutPane>
@@ -60,7 +60,7 @@ The figure's look lives in code too. Every figure in the template takes its acce
 
 <StyleDemo id="style" exercise={{ href: '#ex3', label: 'Try it on your own thesis: Exercise 3' }} />
 
-<Sub n="5.2">Markdown in 90 seconds</Sub>
+<Sub n="6.2">Markdown in 90 seconds</Sub>
 
 <Example>
   <div slot="source">
@@ -100,12 +100,12 @@ $$
 Y_{ij} = \mu + \beta_i + \tau_j + \varepsilon_{ij} \tag{1}
 $$
 
-      <p>Yield was analysed as a block design (<a class="xref" href="#ch5">Equation&nbsp;1</a>).</p>
+      <p>Yield was analysed as a block design (<a class="xref" href="#quarto">Equation&nbsp;1</a>).</p>
     </PaperPage>
   </OutPane>
 </Example>
 
-<Sub n="5.3">Code chunks and their options</Sub>
+<Sub n="6.3">Code chunks and their options</Sub>
 
 <Terminal title="chunk options" code={`#| label: fig-yield         # unique name; fig- / tbl- prefix enables cross-refs
 #| fig-cap: "Caption text"  # figure caption
@@ -113,9 +113,9 @@ $$
 #| warning: false           # suppress package warnings
 #| cache: true              # skip re-running if the chunk hasn't changed`} />
 
-Set thesis-wide defaults once in `_quarto.yml` ([Chapter 6](#ch6)), for example `echo: false` everywhere, because thesis readers want results, not code.
+Set thesis-wide defaults once in `_quarto.yml` ([Chapter 7](#book)), for example `echo: false` everywhere, because thesis readers want results, not code.
 
-<Sub n="5.4">Inline code: the end of copy-pasted numbers</Sub>
+<Sub n="6.4">Inline code: the end of copy-pasted numbers</Sub>
 
 This is the single highest-value feature in the entire workflow. In your prose:
 
@@ -136,7 +136,7 @@ The expression in the backticks also decides *how* the number is reported. Pick 
 
 <FormatDemo id="format" exercise={{ href: '#ex2', label: 'Try it on your own thesis: Exercise 2' }} />
 
-<Sub n="5.5">Cross-references</Sub>
+<Sub n="6.5">Cross-references</Sub>
 
 <table class="spec-table">
   <thead>
@@ -156,7 +156,7 @@ Here is what that means in practice. Insert a new figure before an existing one,
 
 <RenumberDemo id="renumber" exercise={{ href: '#ex4', label: 'Try it on your own thesis: Exercise 4' }} />
 
-<Sub n="5.6">Tables that update themselves</Sub>
+<Sub n="6.6">Tables that update themselves</Sub>
 
 Never type a results table. Generate it. Three tiers, all from the same fitted model, all rendering correctly to PDF and Word:
 

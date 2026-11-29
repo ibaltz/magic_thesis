@@ -32,7 +32,7 @@ the first thing you do.
 You do **not** need a GitHub account, Git, or programming experience to begin.
 
 1. **Install the toolkit:** R, RStudio, Quarto and Zotero, all free.
-   [The guide's installation chapter](https://ibaltz.github.io/magic_thesis/#ch2)
+   [The guide's installation chapter](https://ibaltz.github.io/magic_thesis/#install)
    walks through every click.
 2. **Download the starter:**
    [**magic-thesis-starter.zip**](https://ibaltz.github.io/magic_thesis/magic-thesis-starter.zip).

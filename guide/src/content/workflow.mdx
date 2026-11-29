@@ -5,62 +5,64 @@ import ConsoleOut from '../components/ConsoleOut.astro';
 import Checklist from '../components/Checklist.astro';
 import Tabs from '../components/Tabs.astro';
 
-<Chapter id="ch10" num="10" kicker="// chapter 10" title="The daily workflow, assembled">
+<Chapter id="workflow" num="12" kicker="// chapter 12" title="The daily workflow, assembled">
 
-<div class="panel" aria-label="The daily loop: pull, write, commit, push" style="margin-top: 4px;">
-  <div class="panel__label">the daily loop · ~3 minutes of overhead</div>
+This chapter puts the pieces together into a routine for an ordinary working day. It is short on purpose: once the project is set up, the overhead is a couple of minutes a day.
+
+<div class="panel" aria-label="The daily loop: open, write and render, save a snapshot" style="margin-top: 4px;">
+  <div class="panel__label">the daily loop · a few minutes of overhead</div>
   <div class="flow">
-    <span class="flow__box">git pull</span>
+    <span class="flow__box">open thesis.Rproj</span>
     <span aria-hidden="true" class="flow__sep flow__sep--teal">→</span>
-    <span class="flow__box flow__box--teal">quarto preview · write</span>
+    <span class="flow__box flow__box--teal">write · render</span>
     <span aria-hidden="true" class="flow__sep flow__sep--teal">→</span>
-    <span class="flow__box">git commit</span>
-    <span aria-hidden="true" class="flow__sep flow__sep--teal">→</span>
-    <span class="flow__box">git push</span>
+    <span class="flow__box">commit · push (with Git)</span>
     <span aria-hidden="true" class="flow__sep">↺ tomorrow</span>
   </div>
 </div>
 
-<Sub n="10.1">Starting a session (2 minutes)</Sub>
+<Sub n="12.1">Starting a session (2 minutes)</Sub>
 
-- Open the RStudio project (`.Rproj` file; always work inside the project).
-- `git pull` if you work on multiple machines; otherwise skip.
-- `quarto preview` in the terminal; arrange preview beside editor.
+- Open your thesis by double-clicking `thesis.Rproj`, so RStudio works from the right folder.
+- If you use Git and work on more than one computer, click **Pull** (the blue down arrow) in the Git tab to fetch yesterday's work. On a single computer, skip this.
+- Optionally, type `quarto preview` in the Terminal. It keeps a live preview open and refreshes it every time you save, which is pleasant when you are writing a lot.
 
-<Sub n="10.2">During the session</Sub>
+<Sub n="12.2">During the session</Sub>
 
 - Write prose and code in the `.qmd` files; watch the preview refresh.
 - New reference needed? Browser → Zotero connector click → it is already in `references.bib` → type `@` and autocomplete.
 - New number in the text? Inline code, never typed digits.
 - Heavy computation? Into a numbered script in `R/`, results saved to `data/processed/`.
-- About to try something risky? Commit first. Git makes experiments free.
+- About to try something risky? If you use Git, commit first: you can always come back to that snapshot.
 
-<Sub n="10.3">Ending a session (1 minute)</Sub>
+<Sub n="12.3">Ending a session (1 minute)</Sub>
+
+Render once more to make sure everything still builds. If you use Git, commit your changes with a short message and push them, as described in [the Git chapter](#git):
 
 <Terminal title="terminal" code={`git add -A
 git commit -m "Draft discussion §4.2; add residual diagnostics figure"
 git push`} />
 
-Close the laptop. Everything (text, code, data pipeline, references, history) is in one folder, backed up off-site, and rebuildable with one command.
+Then close the laptop. Your text, code, data, references and (with Git) their whole history are in one folder that rebuilds itself whenever you need it.
 
-<Sub n="10.4">Milestone checklist (drafts, submission)</Sub>
+<Sub n="12.4">Milestone checklist (drafts, submission)</Sub>
 
 <Checklist
   prefix="m"
   note="progress is saved in your browser"
   items={[
     '<code>quarto render</code> completes with no errors from a clean state',
-    'Reproducibility drill (§8.4) passes on a fresh clone',
-    '<code>renv::snapshot()</code> is current; <code>renv.lock</code> committed',
+    'Reproducibility drill (§9.4) passes on a fresh clone',
+    'If you use renv: <code>renv::snapshot()</code> is current',
     'No typed-by-hand statistics remain (search your <code>.qmd</code>s for suspicious digits)',
     'Every figure/table is referenced in text at least once (<code>@fig-</code>, <code>@tbl-</code>)',
     'Citation style <code>.csl</code> matches the requirement',
-    'Tag the version: <code>git tag -a submission-2027-03 -m "Submitted"</code> and <code>git push --tags</code>',
-    'Archive: export the rendered PDF <em>and</em> a zip of the tagged commit to university storage',
+    'If you use Git, tag the version: <code>git tag -a submission-2027-03 -m "Submitted"</code> and <code>git push --tags</code>',
+    'Archive the rendered PDF <em>and</em> a zip of the whole thesis folder to university storage',
   ]}
 />
 
-<Sub n="10.5">When things break: the five-minute first-aid</Sub>
+<Sub n="12.5">When things break: the five-minute first-aid</Sub>
 
 Each failure below is real: the error shown is what your screen will actually say, and the fix is underneath it.
 

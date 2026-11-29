@@ -5,15 +5,15 @@ import Example from '../components/Example.astro';
 import OutPane from '../components/OutPane.astro';
 import CslSwitcher from '../components/CslSwitcher.astro';
 
-<Chapter id="ch7" num="07" kicker="// chapter 07" title="Zotero: citations that manage themselves">
+<Chapter id="zotero" num="08" kicker="// chapter 08" title="Zotero: citations that manage themselves">
 
 The goal: you press one key while writing, pick a paper, and Quarto formats the citation and builds the bibliography in whatever style is required. Changing citation style for a journal submission is a one-line edit.
 
-<Sub n="7.1">Collect references into Zotero</Sub>
+<Sub n="8.1">Collect references into Zotero</Sub>
 
 With the browser connector installed, visiting a paper's page and clicking the Zotero icon saves full metadata and usually the PDF. Fix obviously broken metadata (mangled author names, missing years) at save time; thirty seconds now beats a broken bibliography later. Keep thesis references in a dedicated **collection** named after your project.
 
-<Sub n="7.2">Configure Better BibTeX (once)</Sub>
+<Sub n="8.2">Configure Better BibTeX (once)</Sub>
 
 - Zotero → *Settings → Better BibTeX*.
 - Set the citation key formula to `auth.lower + year` (gives keys like `vankeulen1986`). Pin nothing; let BBT manage keys.
@@ -21,7 +21,7 @@ With the browser connector installed, visiting a paper's page and clicking the Z
 
 **"Keep updated" is the magic.** From now on, every reference you add in Zotero appears in `references.bib` automatically. Zotero and your thesis are permanently in sync; you never export again.
 
-<Sub n="7.3">Cite while writing</Sub>
+<Sub n="8.3">Cite while writing</Sub>
 
 <Example>
   <div slot="source">
@@ -38,7 +38,7 @@ Multiple works agree [@vankeulen1986; @sylvesterbradley2009, p. 1944].`} />
 
 `[@key]` → parenthetical. `@key` → narrative. Add page numbers or prefixes inside the brackets. RStudio's visual editor autocompletes citations when you type `@`, or insert via *Insert → Citation*, which browses Zotero directly. The bibliography appears wherever you place a `references.qmd` chapter containing just a heading; Quarto appends every cited work, formatted, deduplicated, sorted.
 
-<Sub n="7.4">Citation styles</Sub>
+<Sub n="8.4">Citation styles</Sub>
 
 Download the required style's `.csl` file from the [Zotero Style Repository](https://www.zotero.org/styles) (10,000+ styles: APA, Vancouver, every major journal). Save it in the project, point to it in `_quarto.yml`. Reformatting your entire reference list for a different journal is changing that one line. Click through the styles below and watch the same two references reformat:
 
