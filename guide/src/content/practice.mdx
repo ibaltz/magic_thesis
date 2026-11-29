@@ -22,13 +22,14 @@ fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`} />
 
 2. Save the file (**Ctrl+S**, or **Cmd+S** on a Mac).
 3. Open `chapters/03-results.qmd` and click **Render**. The analysis runs again first, because the data script changed, and then the chapter appears in the Viewer.
+4. Clicking **Render** rebuilds the chapter you are looking at. To see the Methods chapter change as well, open `chapters/02-methods.qmd` and click **Render** there too, or rebuild every chapter at once by typing `quarto render --to html` in the **Terminal** tab.
 
 <Fragment slot="expect">
 <ul>
 <li>The paragraph now says n&nbsp;=&nbsp;{c.n} instead of {a.n}.</li>
 <li>The nitrogen effect is reported as F({c.df_treatment},&nbsp;{c.df_resid})&nbsp;=&nbsp;{c.f_stat_2dp.toFixed(2)}, partial η²&nbsp;=&nbsp;{c.partial_eta2.toFixed(2)}, with R²&nbsp;=&nbsp;{c.r2.toFixed(3)} and adjusted R²&nbsp;=&nbsp;{c.adj_r2.toFixed(3)}.</li>
-<li>The two very low points at 200 kg/ha, near 2 t/ha, have gone from the figure, and the ANOVA table has {c.df_resid} residual degrees of freedom.</li>
-<li>In the Methods chapter, one sentence now says that the waterlogged plots were excluded.</li>
+<li>The two very low points at 200 kg/ha have gone from the figure, and the ANOVA table has {c.df_resid} residual degrees of freedom.</li>
+<li>In the Methods chapter (once you have rendered it too), one sentence now says that the waterlogged plots were excluded.</li>
 </ul>
 <p>Now try the other switch instead: set <code>exclude_waterlogged</code> back to <code>FALSE</code> and <code>fertilised_only</code> to <code>TRUE</code>, save, and render. The nitrogen effect becomes F({f.df_treatment},&nbsp;{f.df_resid})&nbsp;=&nbsp;{f.f_stat_2dp.toFixed(2)}. The first degrees of freedom dropped from {a.df_treatment} to {f.df_treatment} because a whole nitrogen rate left the analysis.</p>
 </Fragment>

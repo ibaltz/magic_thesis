@@ -55,14 +55,17 @@ The first command opens a GitHub page that creates a *token*, a long password RS
 
 <Sub n="11.3">Turn your thesis into a repository</Sub>
 
-With your thesis project open in RStudio, run these two lines in the **Console**. The first starts the history; the second creates the private copy on GitHub and sends your first snapshot there.
+With your thesis project open in RStudio, type the first line in the **Console** and press Enter. It starts the history of your folder. It asks two questions (whether to make a first snapshot, and whether to restart RStudio); answer yes to both.
 
-<Terminal title="R console" code={`usethis::use_git()                    # start keeping a history of this folder
-usethis::use_github(private = TRUE)   # create the private copy on GitHub`} />
+<Terminal title="R console" code={`usethis::use_git()                    # 1. start keeping a history of this folder`} />
 
-RStudio restarts and a **Git** tab appears in the top-right pane. From now on that tab is all you need.
+After RStudio restarts, a **Git** tab appears in the top-right pane. Now type the second line. It creates the private copy on GitHub and sends your first snapshot there:
 
-Before your first real snapshot, decide one thing: **is your data sensitive?** If it contains patient records, personal details or confidential company data, it must not go to GitHub. Add a line reading `data/` to the `.gitignore` file in your project, and back the data up through your university's approved storage instead. The starter's `.gitignore` already leaves out everything that can be rebuilt; [Appendix B](#apx-b) explains each line. If your data is small and not sensitive, keeping it in Git is the simplest choice.
+<Terminal title="R console" code={`usethis::use_github(private = TRUE)   # 2. create the private copy on GitHub`} />
+
+From now on the Git tab is all you need.
+
+Before your first real snapshot, decide one thing: **is your data sensitive?** If it contains patient records, personal details or confidential company data, it must not go to GitHub. Add a line reading `data/` to the `.gitignore` file in your project, and back the data up through your university's approved storage instead. The starter's `.gitignore` already leaves out everything that can be rebuilt; [Appendix B](#apx-b) shows it in full. If your data is small and not sensitive, keeping it in Git is the simplest choice.
 
 <Sub n="11.4">The daily habit: commit and push</Sub>
 

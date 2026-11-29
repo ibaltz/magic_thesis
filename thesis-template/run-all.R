@@ -16,7 +16,17 @@ scripts <- c(
 
 for (s in scripts) {
   message("== running ", s, " ==")
-  source(here::here(s), local = new.env())
+  tryCatch(
+    source(here::here(s), local = new.env()),
+    error = function(e) {
+      stop("while running ", s, ": ", conditionMessage(e), call. = FALSE)
+    }
+  )
 }
+
+# Record what the results were made from, so each chapter can tell whether
+# they are still up to date (see ensure_pipeline() in R/functions.R).
+source(here::here("R", "functions.R"), local = TRUE)
+write_pipeline_stamp(here::here())
 
 message("analysis up to date.")

@@ -4,7 +4,9 @@
 # figures are written as SVG, so the browser resolves 'Source Serif 4' and
 # 'IBM Plex Mono' from the fonts the page already loads. Figure text therefore
 # matches the surrounding prose, stays crisp at any zoom, and remains
-# selectable and searchable.
+# selectable and searchable. R's pdf() device, which Quarto uses for the PDF
+# version, does not know those fonts, so for PDF output the theme falls back
+# to the standard serif and mono families.
 
 INK <- "#1e2430"
 GOLD <- "#9a6700"
@@ -14,7 +16,10 @@ GOLD <- "#9a6700"
 ACCENT <- "#0f766e"
 
 theme_thesis <- function(base_size = 11) {
-  ggplot2::theme_minimal(base_size = base_size, base_family = "Source Serif 4") +
+  for_pdf <- isTRUE(tryCatch(knitr::is_latex_output(), error = function(e) FALSE))
+  serif <- if (for_pdf) "serif" else "Source Serif 4"
+  mono <- if (for_pdf) "mono" else "IBM Plex Mono"
+  ggplot2::theme_minimal(base_size = base_size, base_family = serif) +
     ggplot2::theme(
       panel.background = ggplot2::element_rect(fill = "#ffffff", colour = NA),
       panel.border = ggplot2::element_rect(
@@ -25,7 +30,7 @@ theme_thesis <- function(base_size = 11) {
       ),
       panel.grid.minor = ggplot2::element_blank(),
       axis.text = ggplot2::element_text(
-        family = "IBM Plex Mono", size = base_size * 0.95,
+        family = mono, size = base_size * 0.95,
         colour = grDevices::adjustcolor(INK, alpha.f = 0.6)
       ),
       axis.title = ggplot2::element_text(
@@ -83,12 +88,39 @@ prepare_trials <- function(raw, exclude_waterlogged = FALSE, fertilised_only = F
   raw[keep, , drop = FALSE]
 }
 
+#' A fingerprint of everything the analysis is made from: every R script in
+#' R/, every file under data/raw/, and run-all.R. It changes whenever any of
+#' them changes in content, is added, renamed or removed, whatever the file
+#' dates say (a copy restored from a backup keeps its old date).
+pipeline_fingerprint <- function(root = ".") {
+  files <- c(
+    list.files(file.path(root, "R"), pattern = "\\.[Rr]$", full.names = TRUE),
+    list.files(file.path(root, "data", "raw"), recursive = TRUE, full.names = TRUE),
+    file.path(root, "run-all.R")
+  )
+  files <- sort(files[file.exists(files)])
+  rel <- substring(normalizePath(files, winslash = "/"),
+                   nchar(normalizePath(root, winslash = "/")) + 2)
+  paste(rel, unname(tools::md5sum(files)))
+}
+
+#' Where run-all.R records the fingerprint of the inputs it last ran on.
+pipeline_stamp <- function(root = ".") {
+  file.path(root, "data", "processed", ".pipeline-stamp")
+}
+
+#' Called at the end of run-all.R: record what the results were made from.
+write_pipeline_stamp <- function(root = ".") {
+  writeLines(pipeline_fingerprint(root), pipeline_stamp(root))
+}
+
 #' Make sure the analysis is up to date before a chapter uses it.
 #'
 #' Every chapter calls this first. It stops with a plain instruction if a
-#' package is missing, and re-runs run-all.R whenever the raw data or an
-#' analysis script is newer than the results it produced. That is what lets a
-#' student change one line in R/00-clean-data.R and simply click Render.
+#' package is missing, and re-runs run-all.R whenever a result is missing or
+#' anything the analysis is made from has changed since it last ran. That is
+#' what lets a student change one line in R/00-clean-data.R and simply click
+#' Render.
 ensure_pipeline <- function(root = ".") {
   deps <- trimws(readLines(file.path(root, "DEPENDENCIES"), warn = FALSE))
   deps <- deps[nzchar(deps) & !startsWith(deps, "#")]
@@ -101,15 +133,13 @@ ensure_pipeline <- function(root = ".") {
       call. = FALSE
     )
   }
-  outputs <- file.path(root, "data", "processed", c("trials.csv", "fit_report.rds"))
-  inputs <- c(
-    list.files(file.path(root, "data", "raw"), full.names = TRUE),
-    file.path(root, "R", c("00-clean-data.R", "01-fit-models.R", "functions.R")),
-    file.path(root, "run-all.R")
+  outputs <- file.path(
+    root, "data", "processed", c("trials.csv", "fit_report.rds", "choices.rds")
   )
-  stale <- !all(file.exists(outputs)) ||
-    max(file.mtime(inputs)) > min(file.mtime(outputs))
-  if (stale) source(file.path(root, "run-all.R"), local = new.env())
+  stamp <- pipeline_stamp(root)
+  up_to_date <- all(file.exists(outputs)) && file.exists(stamp) &&
+    identical(readLines(stamp, warn = FALSE), pipeline_fingerprint(root))
+  if (!up_to_date) source(file.path(root, "run-all.R"), local = new.env())
   invisible(NULL)
 }
 

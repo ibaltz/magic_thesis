@@ -3,8 +3,11 @@
 ```{r}
 #| label: setup
 #| include: false
-source("R/functions.R")
-ensure_pipeline()
+if (!requireNamespace("here", quietly = TRUE)) {
+  stop("Some packages are missing (here). Open setup.R and click Source.", call. = FALSE)
+}
+source(here::here("R", "functions.R"))
+ensure_pipeline(here::here())
 library(here)
 # A sensitivity analysis: always all plots against waterlogged plots
 # excluded, fitted from the raw data whatever the switches say.
@@ -30,8 +33,10 @@ variance explained from
 the treatment means unchanged, which is the pattern expected when outliers
 add noise rather than signal.
 
-Because every number in this chapter is computed at render time, the
-sensitivity analysis above *is* the manuscript: changing a switch at the top
-of `R/00-clean-data.R` and clicking Render regenerates every statistic,
-figure and table consistently. That property, not any individual result, is
-what this demo exists to demonstrate.
+Because every number in this thesis is computed at render time, changing a
+switch at the top of `R/00-clean-data.R` and rendering again regenerates
+every statistic, figure and table in the Methods and Results consistently.
+The comparison above deliberately stays fixed, because it is a sensitivity
+analysis: it always sets all plots against the plots without the waterlogged
+ones. That property, not any individual result, is what this demo exists to
+demonstrate.

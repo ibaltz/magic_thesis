@@ -143,6 +143,17 @@ const {
         });
       });
 
+      // Hands-on demos: if the browser restored a different choice on reload,
+      // show the panel that matches the checked option.
+      document.querySelectorAll<HTMLElement>('[data-demo]').forEach((demo) => {
+        const checked = demo.querySelector<HTMLInputElement>('[data-demo-state]:checked');
+        if (!checked || checked.value === demo.dataset.state) return;
+        demo.dataset.state = checked.value;
+        demo.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => {
+          el.hidden = el.dataset.when !== checked.value;
+        });
+      });
+
       // Hands-on demos (DemoShell): show the chosen state's code and output,
       // and briefly mark every number that differs from the state before.
       document.addEventListener('change', (e) => {

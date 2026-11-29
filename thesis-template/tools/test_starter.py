@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import html
 import itertools
 import os
@@ -190,10 +191,20 @@ def check_exercises(starter: Path) -> None:
     finally:
         results.write_text(original, encoding="utf-8")
 
-    # Exercise 3: change the accent colour.
+    # Exercise 3: change the accent colour; the figure itself must change.
+    def figure_digest() -> str:
+        figs = sorted((starter / "_book").rglob("fig-yield-1.*"))
+        if not figs:
+            raise CheckFailed("exercise 3: the rendered yield figure was not found")
+        return hashlib.md5(figs[0].read_bytes()).hexdigest()
+
+    render(starter, "chapters/03-results.qmd")
+    before = figure_digest()
     original = _edit(functions, 'ACCENT <- "#0f766e"', 'ACCENT <- "#9a3412"')
     try:
         render(starter, "chapters/03-results.qmd")
+        if figure_digest() == before:
+            raise CheckFailed("exercise 3: changing ACCENT did not change the figure")
     finally:
         functions.write_text(original, encoding="utf-8")
 
@@ -216,8 +227,82 @@ def check_exercises(starter: Path) -> None:
         results.write_text(original, encoding="utf-8")
 
 
+def _rscript(starter: Path, code: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+    script = starter / ".test-snippet.R"
+    script.write_text(code, encoding="utf-8")
+    try:
+        return run(["Rscript", str(script)], cwd or starter, expect_ok=False)
+    finally:
+        script.unlink(missing_ok=True)
+
+
+def check_pdf_figures(starter: Path) -> None:
+    """For PDF output Quarto draws figures on R's pdf() device, which does not
+    know the website's fonts. The thesis figure must still draw there."""
+    proc = _rscript(starter, """
+source("R/functions.R")
+knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")   # what Quarto sets for PDF
+p <- ggplot2::ggplot(data.frame(x = 1:3, y = 1:3), ggplot2::aes(x, y)) +
+  ggplot2::geom_point() + theme_thesis()
+f <- tempfile(fileext = ".pdf")
+pdf(f)
+print(p)
+invisible(dev.off())
+cat("PDF-OK\\n")
+""")
+    if "PDF-OK" not in proc.stdout:
+        tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-6:])
+        raise CheckFailed(f"the thesis figure cannot be drawn for PDF output:\n{tail}")
+
+
+def check_docx_render(starter: Path) -> None:
+    """The Word version builds (the guide's route to supervisors)."""
+    run(["quarto", "render", "--to", "docx"], starter)
+
+
+def check_restored_file_with_old_date(starter: Path) -> None:
+    """Putting back an older copy of a script (with its old date) must not
+    leave the thesis showing the numbers from the newer version."""
+    script = starter / "R" / "00-clean-data.R"
+    original = script.read_text(encoding="utf-8")
+    old_times = (script.stat().st_atime, script.stat().st_mtime)
+    set_switches(starter, exclude_waterlogged=True)
+    render(starter, "chapters/03-results.qmd")
+    expect_in_results(starter, 238, 4, 230)
+    script.write_text(original, encoding="utf-8")
+    os.utime(script, old_times)  # as a copy from a backup or a ZIP would be
+    render(starter, "chapters/03-results.qmd")
+    expect_in_results(starter, 240, 4, 232)
+
+
+def check_missing_output_rebuilt(starter: Path) -> None:
+    """Deleting any one file in data/processed/ is safe: rendering remakes it."""
+    for name in ("choices.rds", "fit_report.rds", "trials.csv"):
+        target = starter / "data" / "processed" / name
+        target.unlink(missing_ok=True)
+        render(starter, "chapters/02-methods.qmd")
+        if not target.exists():
+            raise CheckFailed(f"deleting data/processed/{name} was not repaired by rendering")
+
+
+def check_chunk_from_chapter_folder(starter: Path) -> None:
+    """RStudio can run a chapter's chunks from the chapters/ folder (Run Chunk).
+    The setup chunk must work from there too."""
+    src = (starter / "chapters" / "03-results.qmd").read_text(encoding="utf-8")
+    chunk = re.search(r"```\{r\}\n#\| label: setup\n#\| include: false\n(.*?)```", src, flags=re.S)
+    if not chunk:
+        raise CheckFailed("could not find the setup chunk in 03-results.qmd")
+    proc = _rscript(starter, chunk.group(1) + '\ncat("CHUNK-OK", nrow(trials), "\\n")\n',
+                    cwd=starter / "chapters")
+    if "CHUNK-OK" not in proc.stdout:
+        tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-6:])
+        raise CheckFailed(f"the setup chunk fails when run from chapters/:\n{tail}")
+
+
 CHECKS = [check_first_render, check_switch_updates, check_preview_path,
-          check_all_combinations, check_missing_package_message, check_exercises]
+          check_all_combinations, check_missing_package_message, check_exercises,
+          check_pdf_figures, check_docx_render, check_restored_file_with_old_date,
+          check_missing_output_rebuilt, check_chunk_from_chapter_folder]
 
 
 def main() -> int:

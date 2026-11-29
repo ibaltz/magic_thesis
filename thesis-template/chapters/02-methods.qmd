@@ -5,8 +5,11 @@
 ```{r}
 #| label: setup
 #| include: false
-source("R/functions.R")
-ensure_pipeline()
+if (!requireNamespace("here", quietly = TRUE)) {
+  stop("Some packages are missing (here). Open setup.R and click Source.", call. = FALSE)
+}
+source(here::here("R", "functions.R"))
+ensure_pipeline(here::here())
 library(here)
 trials <- load_trials()
 fit <- readRDS(here("data", "processed", "fit_report.rds"))

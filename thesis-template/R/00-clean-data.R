@@ -1,7 +1,9 @@
 # 00-clean-data.R: build data/processed/ from data/raw/
 #
 # ---- Your choices ------------------------------------------------
-# Change a FALSE to TRUE, then click Render. The whole thesis follows.
+# Change a FALSE to TRUE, save, and click Render on a chapter: it is rebuilt
+# from the new data. To rebuild every chapter, type in the Terminal:
+#   quarto render --to html
 exclude_waterlogged <- FALSE  # TRUE drops the two storm-damaged plots
 fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen
 # ------------------------------------------------------------------

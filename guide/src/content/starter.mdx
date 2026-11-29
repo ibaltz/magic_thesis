@@ -55,9 +55,10 @@ If a line shows ✗ instead, the line under it says what to do. Fix that, then c
 
 Open **`chapters/03-results.qmd`** and click **Render** at the top of the editor. The analysis runs first, automatically, and then the finished chapter appears in RStudio's **Viewer** pane, with its paragraph of statistics, a figure and a table. It should match <a href={thesis}>the online copy of the thesis</a>.
 
-To build the whole thesis at once, including the Word version, type this in the **Terminal** tab and open `_book/index.html` afterwards:
+To build the whole thesis at once, type this in the **Terminal** tab and open `_book/index.html` afterwards. The second line makes the Word version. A PDF version needs TinyTeX from the installation chapter, and is made with `quarto render --to pdf`.
 
-<Terminal title="terminal" code={`quarto render`} />
+<Terminal title="terminal" code={`quarto render --to html
+quarto render --to docx`} />
 
 If this worked, your computer is fully set up. That is worth knowing: from here on, anything that goes wrong is caused by a change you made, which makes it much easier to find and undo.
 

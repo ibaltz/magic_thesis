@@ -1,4 +1,8 @@
 import Chapter from '../components/Chapter.astro';
+import stats from '../generated/stats.json';
+
+export const r2pct = Math.round(stats.all.r2 * 100);
+export const nPlots = stats.all.n;
 import Sub from '../components/Sub.astro';
 import Terminal from '../components/Terminal.astro';
 import WordDoc from '../components/WordDoc.astro';
@@ -31,9 +35,9 @@ The starter already produces a Word version of your thesis. To make one for a si
   { author: 'Prof. M. Verhagen', text: 'Are the waterlogged plots still in this analysis? Exclude and rerun.' },
 ]}>
   <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
-  <p>Grain yield <span class="track-del">was increased by</span> <span class="track-ins">increased with</span> nitrogen rate up to 150&nbsp;kg/ha (Figure&nbsp;3.2)<span class="comment-anchor">, consistent with earlier work</span>.</p>
-  <p><span class="comment-anchor">Yield was measured at harvest</span> on all 240 plots. The response flattened beyond the plateau, <span class="track-del">proving</span> <span class="track-ins">indicating</span> that additional nitrogen buys no additional yield.</p>
-  <p><span class="comment-anchor">The model explained 62% of the variance.</span></p>
+  <p>Grain yield <span class="track-del">was increased by</span> <span class="track-ins">increased with</span> nitrogen rate up to 150&nbsp;kg/ha (Figure&nbsp;3.1)<span class="comment-anchor">, consistent with earlier work</span>.</p>
+  <p><span class="comment-anchor">Yield was measured at harvest</span> on all {nPlots} plots. The response flattened beyond the plateau, <span class="track-del">proving</span> <span class="track-ins">indicating</span> that additional nitrogen buys no additional yield.</p>
+  <p><span class="comment-anchor">The model explained {r2pct}% of the variance.</span></p>
 </WordDoc>
 
 You then open the commented file on one side of the screen and your `.qmd` file on the other, and make the changes in your own file. It sounds slow, but it is quicker than you would expect: most comments are "rephrase this" or "citation?". It also has a real benefit: you think about each suggestion rather than accepting them all at once, and the thesis is better for it. If you use Git, save a snapshot straight afterwards with a message such as "Apply supervisor feedback on chapter 3, round 2", and your history becomes a record of the supervision too.
@@ -46,11 +50,11 @@ Some supervisors are happy to comment on a PDF instead. Send the rendered PDF, a
 
 <PdfFrame title="Thesis_draft_annotated.pdf · page 47" annotations={[
   { author: 'M.V. · sticky note', text: 'Nice figure. Add the confidence band to the caption.' },
-  { author: 'M.V. · highlight', text: '"62%": is this with or without the outliers?' },
+  { author: 'M.V. · highlight', text: `"${r2pct}%": is this with or without the outliers?` },
 ]}>
   <div class="paper__meta"><span>3 · Results</span><span>47</span></div>
   <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
-  <p>Grain yield increased with nitrogen rate up to 150&nbsp;kg/ha (Figure&nbsp;3.2), consistent with Van Keulen (1986). <span class="hl">The model explained 62% of the variance in yield.</span></p>
+  <p>Grain yield increased with nitrogen rate up to 150&nbsp;kg/ha (Figure&nbsp;3.1), consistent with Van Keulen (1986). <span class="hl">The model explained {r2pct}% of the variance in yield.</span></p>
 </PdfFrame>
 
 <Sub n="10.3">Strategy C: bring them to the source (rare but wonderful...)</Sub>

@@ -45,7 +45,7 @@ Some examination committees ask for exactly this, and it is reassuring to be abl
 <div class="steps">
   <div class="steps__card"><div class="steps__label">step 1</div><div class="steps__body">Copy your thesis folder to another computer, or to a new folder (with Git: clone it).</div></div>
   <div class="steps__card"><div class="steps__label">step 2</div><div class="steps__body">Delete <code>data/processed/</code> and <code>_book/</code> in the copy, so nothing old is left.</div></div>
-  <div class="steps__card"><div class="steps__label">step 3</div><div class="steps__body">Open <code>thesis.Rproj</code>, run <code>setup.R</code>, then <code>quarto render</code>.</div></div>
+  <div class="steps__card"><div class="steps__label">step 3</div><div class="steps__body">Open <code>thesis.Rproj</code>, run <code>setup.R</code>, then <code>quarto render --to html</code>.</div></div>
   <div class="steps__card steps__card--warn"><div class="steps__label">it fails?</div><div class="steps__body">Good: it failed <em>now</em>, when you have time to fix it, not in submission week. Fix it and try again.</div></div>
 </div>
 
@@ -57,7 +57,7 @@ cleaned: ${a.n} of ${a.n} plots kept -> data/processed/trials.csv
 == running R/01-fit-models.R ==
 fitted: n=${a.n} | block df=${a.df_block} F=${a.f_block.toFixed(2)} | n_rate df=${a.df_treatment} F=${a.f_stat_2dp.toFixed(2)} | resid df=${a.df_resid} | R2=${a.r2.toFixed(3)}
 analysis up to date.
-$ quarto render
+$ quarto render --to html
 [1/7] index.qmd
 [2/7] chapters/01-introduction.qmd
 [3/7] chapters/02-methods.qmd

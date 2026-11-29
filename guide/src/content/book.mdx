@@ -84,7 +84,7 @@ Because the formats are declared once, the same chapter files produce every vers
 
 <Sub n="7.3">Rendering</Sub>
 
-Clicking **Render** in RStudio builds the chapter you are looking at. Typing `quarto render` in the Terminal builds the whole thesis in every format. When you are writing for a long stretch, `quarto preview` is pleasant: it opens a live preview that refreshes each time you save, so you can keep the text on one side of the screen and the finished thesis on the other.
+Clicking **Render** in RStudio builds the chapter you are looking at. Typing `quarto render --to html` in the Terminal builds the whole thesis as a web page; `--to docx` makes the Word version and `--to pdf` the PDF, which needs TinyTeX. Plain `quarto render` builds every format in `_quarto.yml` at once, so it needs TinyTeX too. When you are writing for a long stretch, `quarto preview` is pleasant: it opens a live preview that refreshes each time you save, so you can keep the text on one side of the screen and the finished thesis on the other.
 
 <Sub n="7.4">University formatting requirements</Sub>
 

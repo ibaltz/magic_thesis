@@ -72,6 +72,7 @@ const linesFor = (code: string) => {
             name={`demo-${id}`}
             value={s.id}
             checked={s.id === initial}
+            autocomplete="off"
             data-demo-state
           />
           <span>{s.label}</span>
@@ -101,7 +102,7 @@ const linesFor = (code: string) => {
     </div>
 
     <div class="demo__out">
-      <div class="outpane">
+      <div class="outpane" aria-live="polite">
         <div class="outpane__bar">{outputLabel}</div>
         <div class="outpane__body"><slot /></div>
       </div>

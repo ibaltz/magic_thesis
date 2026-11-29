@@ -7,8 +7,9 @@ import Checklist from '../components/Checklist.astro';
 The commands and snippets you will reach for most often, on one page.
 
 <Terminal title="daily commands" code={`quarto preview               # live preview while writing
-quarto render                # build the whole thesis, all formats
-quarto render --to docx      # one format only
+quarto render --to html      # build the whole thesis as a web page
+quarto render --to docx      # the Word version
+quarto render                # every format, PDF included (needs TinyTeX)
 git add -A && git commit -m "message" && git push   # with Git (optional)`} />
 
 **Citations.** `[@key]` parenthetical · `@key` narrative · `[@a; @b]` multiple · `[@key, p. 44]` locator
@@ -30,32 +31,37 @@ sessioninfo::session_info()               # environment record`} />
 
 Only relevant if you use Git. This file tells Git which files to leave out of your history: things that are rebuilt every time you render, and files your computer creates by itself. The starter already contains it.
 
-<Terminal title=".gitignore" code={`# R
+<Terminal title=".gitignore" code={`# Files Git should leave out of your thesis history.
+
+# RStudio and R session files
 .Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
 
-# renv library (lockfile IS tracked)
+# renv's package library (renv.lock itself IS kept)
 renv/library/
 renv/staging/
 
-# Quarto build artifacts
+# Made by rendering, rebuilt every time
 /.quarto/
 _book/
 *_files/
-*.html
+_freeze/
 
-# LaTeX intermediates
+# Made by the analysis scripts, rebuilt when needed
+data/processed/
+
+# LaTeX leftovers from PDF rendering
 *.aux
 *.log
 *.toc
 
-# OS noise
+# Files your operating system creates
 .DS_Store
 Thumbs.db
 
-# UNCOMMENT if your data must not leave this machine:
+# Uncomment the next line if your data must not leave this computer:
 # data/`} />
 
 </Chapter>

@@ -44,8 +44,8 @@ You do **not** need a GitHub account, Git, or programming experience to begin.
    itself first. You should see the same results as
    [the online copy](https://ibaltz.github.io/magic_thesis/thesis/).
 5. **Watch it update.** Change a switch at the top of `R/00-clean-data.R`
-   from `FALSE` to `TRUE` and render again: every statistic, the figure and
-   the table follow.
+   from `FALSE` to `TRUE` and render the results chapter again: every
+   statistic, the figure and the table follow.
 
 ## What's in the template
 
@@ -106,7 +106,8 @@ With R (≥ 4.3) and Quarto (≥ 1.4):
 cd thesis-template
 Rscript run-all.R                       # clean → fit the model
 Rscript R/02-export-site-artifacts.R    # the website's figures, tables, stats.json
-quarto render                           # the thesis itself: HTML + DOCX
+quarto render --to html                 # the thesis itself (also --to docx;
+                                        # --to pdf needs TinyTeX)
 python tools/test_starter.py            # the starter builds and updates itself
 python tools/build_starter.py --out magic-thesis-starter.zip
 ```
@@ -132,7 +133,7 @@ of build you are looking at, and the site footer says so.
 **Generated or authored.** Every figure, table, statistic and the
 `head(trials)`, seed and session-info transcripts are generated. A few
 illustrations are authored by hand because they show a tool rather than
-derive from data: the git, renv and drill terminal sessions, the triage
+derive from data: the git and renv terminal sessions, the triage
 error messages, the citation-style variants, and the figure-renumbering demo.
 
 ## License

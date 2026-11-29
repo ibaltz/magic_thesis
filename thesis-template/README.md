@@ -23,7 +23,8 @@ installation chapter walks through each one.
 3. **Build the thesis.** Open `chapters/03-results.qmd` and click **Render**.
    The analysis runs first, automatically, and the finished chapter appears in
    RStudio's Viewer pane. To build the whole book at once, type
-   `quarto render` in RStudio's **Terminal** tab.
+   `quarto render --to html` in RStudio's **Terminal** tab (or `--to docx`
+   for Word; `--to pdf` needs TinyTeX, see the guide's installation chapter).
 
 If all three steps worked, your computer is fully set up. Anything that goes
 wrong from here on is caused by a change you made, which makes it much easier
@@ -38,10 +39,12 @@ exclude_waterlogged <- FALSE  # TRUE drops the two storm-damaged plots
 fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen
 ```
 
-Change one of them to `TRUE`, save, and click Render again. The number of
-plots, the F statistic, its degrees of freedom, the p-value, R² and the
-figure all change together, because they are all computed from the same
-data each time you render. Nothing was copied, so nothing can be left behind.
+Change one of them to `TRUE`, save, and click Render again on
+`chapters/03-results.qmd`. The number of plots, the F statistic, its degrees
+of freedom, the p-value, R² and the figure all change together, because they
+are all computed from the same data each time you render. Render updates the
+chapter you are looking at; to update every chapter, type
+`quarto render --to html` in the Terminal. Nothing was copied, so nothing can be left behind.
 The guide's practice chapter has more exercises like this one.
 
 ## What is in this folder

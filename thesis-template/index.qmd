@@ -10,5 +10,7 @@ book is rendered, from `data/raw/trials.csv`. To rebuild it, open
 automatically, whenever the data or a script has changed.
 
 To see that in action, open `R/00-clean-data.R`, change one of the switches
-at the top from `FALSE` to `TRUE`, and render again. The Methods, Results and
-Discussion all follow.
+at the top from `FALSE` to `TRUE`, and render the book again with
+`quarto render --to html`. The Methods and Results follow. The Discussion's
+comparison deliberately stays the same: it always sets all plots against the
+plots without the waterlogged ones.
