@@ -8,7 +8,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "placeholders": "python3 ../thesis-template/tools/mirror_placeholders.py"
+    "placeholders": "python3 ../thesis-template/tools/mirror_placeholders.py",
+    "test": "node --test \"src/lib/*.test.ts\""
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
