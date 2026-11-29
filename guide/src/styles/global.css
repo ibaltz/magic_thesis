@@ -4,6 +4,7 @@
    windows for source panes. */
 
 :root {
+  --measure: 72ch;   /* comfortable reading width for prose and standalone code */
   --paper: #faf9f6;
   --ink: #1e2430;
   --ink-strong: #141a26;
@@ -83,9 +84,9 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .wrap {
   position: relative;
   z-index: 1;
-  max-width: 1120px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 clamp(20px, 5vw, 64px);
+  padding: 0 clamp(20px, 4vw, 56px);
 }
 
 /* ---------- progress bar / nav ---------- */
@@ -287,7 +288,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .chapter p, .chapter ul, .chapter ol {
   font-size: 15.5px;
   line-height: 1.75;
-  max-width: 68ch;
+  max-width: var(--measure);
   color: rgba(30, 36, 48, 0.8);
 }
 .chapter p { margin: 0 0 16px; }
@@ -319,7 +320,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .pullquote + p { font-size: 14px; margin: 16px 0 0 23px; color: rgba(30, 36, 48, 0.55); }
 
 /* spec tables in prose (e.g. §5.5 cross-references) */
-.spec-table { border-collapse: collapse; max-width: 68ch; width: 100%; font-size: 14px; margin: 0 0 18px; }
+.spec-table { border-collapse: collapse; max-width: var(--measure); width: 100%; font-size: 14px; margin: 0 0 18px; }
 .spec-table th {
   text-align: left;
   font-family: var(--font-mono);
@@ -382,7 +383,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
 /* ---------- terminal window ---------- */
 
 .term {
-  max-width: 72ch;
+  max-width: var(--measure);
   margin: 4px 0 22px;
   border: 1px solid rgba(30, 36, 48, 0.12);
   border-radius: 10px;
@@ -445,13 +446,20 @@ input[type="checkbox"] { accent-color: var(--teal); }
 
 .example {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   align-items: stretch;
-  max-width: 900px;
-  margin: 4px 0 22px;
+  margin: 4px 0 24px;
 }
-.example--stack { grid-template-columns: 1fr; }
+/* Source and output side by side on any desktop or laptop screen; long code
+   lines scroll inside their pane instead of pushing the pair into a stack. */
+@media (min-width: 960px) {
+  .example { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .example--stack { grid-template-columns: minmax(0, 1fr); }
+}
+/* Each slot wrapper fills its grid cell so paired panes end level. */
+.example > * { display: flex; flex-direction: column; min-width: 0; }
+.example > * > .term, .example > * > .outpane { flex: 1; }
 .example .term { margin: 0; max-width: none; display: flex; flex-direction: column; }
 .example .term pre { flex: 1; }
 
@@ -579,7 +587,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
 
 /* ---------- pipeline cards (ch 1) ---------- */
 
-.pipeline { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; max-width: 860px; margin: 0 0 18px; }
+.pipeline { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 0 0 18px; }
 .pipeline__card {
   flex: 1;
   min-width: 165px;
@@ -604,7 +612,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
 /* ---------- diagram panels (git timeline, loops) ---------- */
 
 .panel {
-  max-width: 780px;
+  max-width: var(--measure);
   margin: 22px 0 30px;
   border: 1px solid rgba(30, 36, 48, 0.12);
   border-radius: 10px;
@@ -660,7 +668,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
 
 /* ---------- checklists ---------- */
 
-.checklist { max-width: 68ch; }
+.checklist { max-width: var(--measure); }
 .checklist__meter { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; }
 .checklist__count { font-family: var(--font-mono); font-size: 12px; color: var(--teal); white-space: nowrap; }
 .checklist__bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(30, 36, 48, 0.1); overflow: hidden; }
@@ -680,7 +688,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
 
 /* ---------- tabs ---------- */
 
-.tabs { max-width: 900px; margin: 4px 0 22px; }
+.tabs { margin: 4px 0 24px; }
 .tabs__bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .tabs__btn {
   font-family: var(--font-mono);
@@ -775,7 +783,6 @@ input[type="checkbox"] { accent-color: var(--teal); }
 /* ---------- outlier demo (ch 1) ---------- */
 
 .odemo {
-  max-width: 900px;
   margin: 4px 0 26px;
   border: 1px solid rgba(15, 118, 110, 0.3);
   border-radius: 12px;
@@ -796,7 +803,8 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .odemo__toggle input { width: 15px; height: 15px; }
 .odemo__cmd { font-family: var(--font-mono); font-size: 12px; color: rgba(30, 36, 48, 0.5); }
 .odemo__cmd .p { color: var(--teal); }
-.odemo__stage { padding: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.odemo__stage { padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 960px) { .odemo__stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .odemo__col { min-width: 0; }
 .odemo__colhead { font-family: var(--font-mono); font-size: 11px; color: rgba(30, 36, 48, 0.45); margin-bottom: 8px; }
 .odemo [data-when] { display: none; }
