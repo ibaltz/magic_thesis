@@ -4,21 +4,21 @@ import ModelReportDemo from '../components/ModelReportDemo.astro';
 
 <Chapter id="why" num="01" kicker="// chapter 01" title="Why bother using this guide? The value and efficiency of making your thesis reproducible!">
 
-Here is the scenario this guide exists to prevent. It is three weeks before submission. Your supervisor asks you to exclude two outlier plots and refresh everything, analysis, plots, text. What most students would do: redo the analysis, re-export nine figures, re-paste them into Word, retype four tables, hunt through 180 pages for every sentence that quotes a mean or a p-value, and update each one by hand. You will miss at least one. Reviewers are good at finding the one you missed.
+Imagine it is three weeks before submission. Your supervisor reads the results chapter and asks you to leave out two plots that were flooded in a storm, and to update everything accordingly. In the usual way of working, that means re-running the analysis, re-exporting every figure, pasting them back into Word, retyping the tables, and then searching the whole thesis for every sentence that quotes a mean, an F value or a p-value, so you can correct each one by hand. It takes days, and it is very easy to miss one. Examiners have a talent for finding the one you missed.
 
-In the Magic Thesis workflow, the same request means: change one line of code, type `quarto render`, and enjoy your coffee while your thesis rebuilds itself, with every figure, table, and in-text number updated and guaranteed consistent with the data.
+With the approach in this guide, the same request takes a few minutes. Your statistics, figures and tables are never typed into the document. They are produced by code every time the thesis is built, from the same raw data. So you change one line of code, click **Render**, and the whole thesis is rebuilt with every number, figure and table updated together and consistent with the data.
 
-Don't take the claim on faith. This is this scenario, live. The figure, the table, and the paragraph below are generated from one raw dataset by the pipeline this guide teaches. Check it out:
+You do not have to take that on trust. The demo below is a real results section, produced from one dataset by exactly the files you will download in Chapter 3. Pick a different version of the data and watch what happens to the paragraph, the figure and the table:
 
 <ModelReportDemo id="ch1" figure={true} table={true} exercise={{ href: '#ex1', label: 'Try it on your own thesis: Exercise 1' }} />
 
-That is the practical argument. There are three more:
+That alone usually convinces people. There are three further reasons it is worth the effort:
 
-- **Your future self is your most important collaborator.** Nine months pass between "I finished chapter 3's analysis" and "reviewer 2 wants a robustness check on chapter 3." The you of next year remembers nothing. A reproducible project is a letter to that person.
-- **Errors become visible and fixable.** When numbers are copy-pasted, an error is frozen into the document. When numbers are computed at render time, fixing the source fixes every occurrence.
-- **It compounds.** The same skills produce reproducible articles, reports, and slides. Employers in data-heavy fields treat Git and literate programming as baseline competence. The thesis is your training ground with a built-in deadline.
+- **Your future self is your most important collaborator.** Months can pass between "I finished the analysis for chapter 3" and "a reviewer wants a robustness check on chapter 3". By then you will not remember exactly what you did. A project that rebuilds itself remembers for you.
+- **Mistakes become easy to fix.** When a number is pasted into the text, any error in it is frozen there. When the number is computed each time, fixing the code or the data fixes every place it appears.
+- **The skills last.** The same way of working produces articles, reports and slides. Employers in data-heavy fields increasingly expect it, and a thesis, with its built-in deadline, is an excellent place to learn it.
 
-<h3>The pipeline, end to end</h3>
+<h3>The tools, and what each one does</h3>
 
 <div class="pipeline">
   <div class="pipeline__card">
@@ -28,28 +28,28 @@ That is the practical argument. There are three more:
   </div>
   <div aria-hidden="true" class="pipeline__arrow">→</div>
   <div class="pipeline__card">
-    <div class="pipeline__step">02 · version</div>
-    <div class="pipeline__name">Git</div>
-    <div class="pipeline__desc">Records every version of every file, forever, with notes.</div>
-  </div>
-  <div aria-hidden="true" class="pipeline__arrow">→</div>
-  <div class="pipeline__card">
-    <div class="pipeline__step">03 · build</div>
+    <div class="pipeline__step">02 · build</div>
     <div class="pipeline__name">Quarto</div>
-    <div class="pipeline__desc">Turns prose + code into a finished PDF or Word thesis.</div>
+    <div class="pipeline__desc">Turns your text and code into a finished Word, PDF or web thesis.</div>
   </div>
   <div aria-hidden="true" class="pipeline__arrow">→</div>
   <div class="pipeline__card">
-    <div class="pipeline__step">04 · cite</div>
+    <div class="pipeline__step">03 · cite</div>
     <div class="pipeline__name">Zotero</div>
-    <div class="pipeline__desc">Citations and the bibliography format themselves.</div>
+    <div class="pipeline__desc">Formats your citations and bibliography for you.</div>
+  </div>
+  <div aria-hidden="true" class="pipeline__arrow">→</div>
+  <div class="pipeline__card">
+    <div class="pipeline__step">04 · protect (optional)</div>
+    <div class="pipeline__name">Git</div>
+    <div class="pipeline__desc">Keeps a history of every version, with a private copy online.</div>
   </div>
 </div>
 
-The core idea gluing them together is **literate programming**: your thesis source is a plain-text file in which your wording and code live side by side. The document you submit is *generated* from that source. Nothing is pasted; everything is computed and up-to-date. Every time!
+What ties them together is a simple idea: your thesis is written in plain-text files in which your sentences and your code sit side by side. The document you hand in is *generated* from those files. Nothing is pasted in, so nothing can fall out of date.
 
 <h3>What reproducible does <em>not</em> mean</h3>
 
-You do not need to publish your data, master the command line, or automate everything on day one. This guide will allow you to start slowly and reproducibly: **someone with your project folder and one command can regenerate your thesis exactly.** That "someone" is usually you, in eleven months, in a mild panic. Everything else is bonus.
+It does not mean you have to publish your data, become fluent with the command line, or automate everything from the first day. This guide lets you start small. The goal is modest and practical: **someone with your project folder can rebuild your thesis exactly, with one click.** That someone is usually you, eleven months from now, under some pressure. Everything beyond that is a bonus.
 
 </Chapter>

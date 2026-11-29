@@ -1,6 +1,6 @@
 # Brand assets
 
-Drop the R Academy logo here as **`r-academy.svg`** (SVG preferred — it stays
+Drop the R Academy logo here as **`r-academy.svg`** (SVG preferred: it stays
 crisp at any size and can be recoloured with CSS; a 2x PNG also works).
 
 Once the file exists, swap the CSS-drawn placeholder for the real mark in

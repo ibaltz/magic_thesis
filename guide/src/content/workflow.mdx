@@ -29,10 +29,10 @@ This chapter puts the pieces together into a routine for an ordinary working day
 
 <Sub n="12.2">During the session</Sub>
 
-- Write prose and code in the `.qmd` files; watch the preview refresh.
-- New reference needed? Browser → Zotero connector click → it is already in `references.bib` → type `@` and autocomplete.
-- New number in the text? Inline code, never typed digits.
-- Heavy computation? Into a numbered script in `R/`, results saved to `data/processed/`.
+- Write in the `.qmd` files and render whenever you want to see the result.
+- Need a new reference? Save it from your browser with the Zotero button. It appears in `references.bib` by itself, and typing `@` in your text lets you pick it.
+- Writing a number that R calculated? Use inline code, never typed digits.
+- Adding a slow analysis step? Put it in a numbered script in `R/`, save its result to `data/processed/`, and add the script to `run-all.R`.
 - About to try something risky? If you use Git, commit first: you can always come back to that snapshot.
 
 <Sub n="12.3">Ending a session (1 minute)</Sub>
@@ -64,7 +64,7 @@ Then close the laptop. Your text, code, data, references and (with Git) their wh
 
 <Sub n="12.5">When things break: the five-minute first-aid</Sub>
 
-Each failure below is real: the error shown is what your screen will actually say, and the fix is underneath it.
+Sooner or later a render will fail. That is normal, and almost always quick to fix. Each tab below shows a real error message, exactly as your screen will show it, with the fix underneath.
 
 <Tabs labels={['render fails', '@key?', 'LaTeX error', 'figure wrong in PDF', 'push rejected']}>
   <div slot="panel-0">
@@ -76,14 +76,14 @@ Error in ggplot(trials, aes(n_rate, yield)) :
   object 'trials' not found
 Execution halted`} />
 
-    <p>**Read the error from the *top*.** Quarto names the file and chunk. Nine times out of ten it is a missing object (chunk order), a missing package (add to `renv`), or a typo in YAML (indentation matters). Here: the chunk that loads <code>trials</code> ran after the chunk that uses it.</p>
+    <p>**Read the error from the top.** Quarto tells you the file and the chunk where it stopped. Most of the time the cause is one of three things: something used before it was created (here, a chunk uses <code>trials</code> before the chunk that loads it), a missing package (run <code>setup.R</code> again), or a mistake in the settings at the top of a file, where indentation matters.</p>
   </div>
   <div slot="panel-1">
     <ConsoleOut title="rendered output · a citation didn't resolve" text={`Nitrogen losses dominate the budget (vankuelen1986?).
 
 WARNING: citeproc: reference 'vankuelen1986' not found`} />
 
-    <p>**Key mismatch.** Check the exact key in Zotero (BBT shows it in the item pane) against your text. Here it is a transposed vowel: <code>vankuelen</code> vs <code>vankeulen</code>. Confirm <code>references.bib</code> is the auto-exported one.</p>
+    <p>**The citation key does not match.** Compare the key in your text with the one Zotero shows for that reference (Better BibTeX displays it in the item pane). Here two letters are swapped: <code>vankuelen</code> instead of <code>vankeulen</code>. If the keys match, check that <code>references.bib</code> is the file Zotero keeps updated.</p>
   </div>
   <div slot="panel-2">
     <ConsoleOut title="pdflatex · the log names the culprit" text={`! Undefined control sequence.
@@ -92,7 +92,7 @@ l.847 \\celsius
 Error: LaTeX failed to compile Thesis.tex.
 See Thesis.log for more information.`} />
 
-    <p>**Render `--to html` to check whether content or LaTeX is at fault.** If HTML works, the problem is a LaTeX package or special character; the error log names it: here a <code>\celsius</code> macro that needs a package, or better, the plain-text <code>°C</code>.</p>
+    <p>**Find out whether the problem is your content or the PDF step.** Render the web version with <code>quarto render --to html</code>. If that works, the problem is specific to PDF, usually a special character or command; the log file named in the error says which. Here it is a <code>\celsius</code> command; writing <code>°C</code> as plain text fixes it.</p>
   </div>
   <div slot="panel-3">
     <ConsoleOut title="the symptom · squashed axis labels, PDF only" text={`# HTML: figure looks fine.  PDF: labels overlap, points cramped.
@@ -102,7 +102,7 @@ See Thesis.log for more information.`} />
 #| fig-width: 6.5      # <- set them explicitly; problem gone
 #| fig-height: 4`} />
 
-    <p>**Set chunk options `fig-width`/`fig-height` explicitly**; PDF and HTML have different defaults.</p>
+    <p>**Give the figure an explicit size** with the chunk options <code>fig-width</code> and <code>fig-height</code>. PDF and web versions use different default sizes, so a figure that looks right in one can look wrong in the other.</p>
   </div>
   <div slot="panel-4">
     <ConsoleOut title="git push · rejected" text={`$ git push
@@ -115,14 +115,14 @@ Successfully rebased and updated refs/heads/main.
 $ git push
    f3a91c2..8be22d1  main -> main`} />
 
-    <p>**Almost always: pull first** (`git pull --rebase`), then push. You committed on another machine and forgot to pull here.</p>
+    <p>**For Git users: pull first, then push.** This happens when you saved work from another computer and this one has not fetched it yet. Click <strong>Pull</strong> in the Git tab (or run <code>git pull --rebase</code>), then push again.</p>
   </div>
 </Tabs>
 
-Every problem above has been solved publicly; searching the exact error message plus "quarto" finds the answer with unreasonable reliability. AI models can help a lot with this, use them but always try to understand what the solution does and why it was a problem to begin with!
+For anything not covered here, search for the exact error message together with the word "quarto". Almost every error has been met and solved by someone before. AI assistants can help too; just make sure you understand what a suggested fix does, and why the problem happened, before you apply it.
 
 <blockquote class="pullquote">Spend the final month of your thesis improving arguments instead of hunting inconsistent numbers.</blockquote>
 
-<p>Set it up in week one. Your future self, mildly panicked in submission week, sends their thanks.</p>
+<p>Set it all up in your first weeks. Your future self, in submission week, will be grateful.</p>
 
 </Chapter>

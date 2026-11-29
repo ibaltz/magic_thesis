@@ -6,7 +6,7 @@ import PdfFrame from '../components/PdfFrame.astro';
 
 <Chapter id="word" num="10" kicker="// chapter 10" title="The supervisor &quot;problem&quot;: living with Word">
 
-Your workflow is plain text; your supervisor's is Track Changes in Word. Do not fight this. Make a path around it.
+You write in plain-text files; your supervisor, very likely, works in Word with Track Changes. That is fine, and there is no need to convert anyone. This chapter shows three ways to get feedback, starting with the one most students use.
 
 <div class="panel" aria-label="The review loop: qmd source renders to Word, comments come back, edits go into the source">
   <div class="panel__label">the review loop</div>
@@ -23,7 +23,7 @@ Your workflow is plain text; your supervisor's is Track Changes in Word. Do not 
 
 <Sub n="10.1">Strategy A: render to Word, transfer comments back manually</Sub>
 
-The default. You already declared `docx` output, so: `quarto render chapters/03-results.qmd --to docx`. Send the `.docx`. Your supervisor returns it looking like this:
+The starter already produces a Word version of your thesis. To make one for a single chapter, type `quarto render chapters/03-results.qmd --to docx` in the Terminal, and send the `.docx` file. Your supervisor comments and edits as usual, and returns something like this:
 
 <WordDoc title="03-results_SUPERVISOR.docx · Word" comments={[
   { author: 'Prof. M. Verhagen', text: 'Citation? Sylvester-Bradley has a 2009 paper on exactly this.' },
@@ -36,13 +36,13 @@ The default. You already declared `docx` output, so: `quarto render chapters/03-
   <p><span class="comment-anchor">The model explained 62% of the variance.</span></p>
 </WordDoc>
 
-You then sit with the commented file on one screen and your `.qmd` on the other, applying changes to the source. This sounds tedious. In practice it is faster than it looks. Most comments are "rephrase this" and "citation?", and it has a hidden benefit: you *consider* each suggestion instead of bulk-accepting, which produces a better thesis. Immediately after applying a round of feedback, commit: `git commit -m "Apply supervisor feedback on ch3, round 2"`. The Git history becomes a log of the supervision process.
+You then open the commented file on one side of the screen and your `.qmd` file on the other, and make the changes in your own file. It sounds slow, but it is quicker than you would expect: most comments are "rephrase this" or "citation?". It also has a real benefit: you think about each suggestion rather than accepting them all at once, and the thesis is better for it. If you use Git, save a snapshot straight afterwards with a message such as "Apply supervisor feedback on chapter 3, round 2", and your history becomes a record of the supervision too.
 
-Make the Word output pleasant once: create a `reference.docx` with your university's fonts and heading styles (`quarto pandoc -o reference.docx --print-default-data-file reference.docx`, edit styles in Word, point to it in YAML with `reference-doc:`). Supervisors take nicely formatted drafts more seriously; it is irrational and it is true.
+It is worth making the Word version look good once. Create a style file with `quarto pandoc -o reference.docx --print-default-data-file reference.docx`, open it in Word, change the fonts and heading styles to your university's, and name it in `_quarto.yml` with `reference-doc: reference.docx`. Every Word version you send from then on uses those styles. A well-formatted draft gets read more kindly; it should not matter, but it does.
 
 <Sub n="10.2">Strategy B: PDF with annotation</Sub>
 
-If your supervisor is willing to comment on PDFs (some of them do exist...), send the rendered PDF and receive annotations. Same manual transfer, no Word involved:
+Some supervisors are happy to comment on a PDF instead. Send the rendered PDF, and transfer their annotations to your files in the same way, without Word involved:
 
 <PdfFrame title="Thesis_draft_annotated.pdf · page 47" annotations={[
   { author: 'M.V. · sticky note', text: 'Nice figure. Add the confidence band to the caption.' },
@@ -55,6 +55,6 @@ If your supervisor is willing to comment on PDFs (some of them do exist...), sen
 
 <Sub n="10.3">Strategy C: bring them to the source (rare but wonderful...)</Sub>
 
-A supervisor comfortable with GitHub can read your rendered thesis online and open issues per comment. If yours is such a person, use pull-request reviews and never look back. Do not attempt to convert an unwilling supervisor: the Word route costs you perhaps an hour per feedback round; a workflow battle with the person grading you costs more. Tell your supervisor once, kindly: "your comments will all be applied, but the Word file itself is an output, like a printout." Some might even be intrigued and ask you to show them how it works, which happens more often than you would expect.
+Occasionally a supervisor already uses GitHub. Then they can read the rendered thesis online and leave each comment where it belongs, and you can work through them one by one. If yours does, use it. If not, do not try to persuade them: the Word route costs perhaps an hour per round of feedback, and an argument about tools with the person assessing you costs far more. It is enough to explain once, kindly: "I will apply all your comments; the Word file is just a printout of my working files." Some supervisors become curious and ask to see how it works, which happens more often than you might think.
 
 </Chapter>

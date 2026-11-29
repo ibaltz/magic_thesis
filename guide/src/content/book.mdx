@@ -13,11 +13,11 @@ import figYield from '../generated/figures/fig-yield.svg?raw';
 
 <Chapter id="book" num="07" kicker="// chapter 07" title="Your thesis as a Quarto book">
 
-A thesis is too long for one file. Quarto's **book** format stitches chapter files into one document with a table of contents, consistent numbering, and one bibliography. Create the skeleton with `quarto create project book thesis`, or in RStudio: *File → New Project → New Directory → Quarto Book*. You get a working example immediately; render it before touching anything, so you know your baseline works. (Or skip the blank skeleton entirely: [this guide's template](#starter) is a finished book with the folder structure, pipeline, and citations already wired.)
+A thesis is too long to keep in one file, so each chapter gets its own. Quarto's **book** format then joins the chapter files into one document, with a table of contents, consistent numbering of chapters, figures and tables, and a single bibliography at the end. The [starter thesis](#starter) is already set up as a book, so you do not need to create one. If you ever want a blank one, RStudio makes it for you: *File → New Project → New Directory → Quarto Book*.
 
 <Sub n="7.2">`_quarto.yml`: the control panel</Sub>
 
-This one file configures the entire thesis. A complete, annotated version is in [Appendix C](#apx-c); the essential parts:
+One file, `_quarto.yml`, controls the whole thesis: its title and author, the order of the chapters, and the formats it is produced in. To add a chapter, you create the file and add one line to the list. Here are the essential parts; a complete, annotated version is in [Appendix C](#apx-c):
 
 <Terminal title="_quarto.yml" code={`project:
   type: book
@@ -55,7 +55,7 @@ format:
 
 Two choices deserve a word of explanation. First, there is **no `freeze` setting**. Quarto can "freeze" a chapter so it is only recomputed when the chapter file itself changes, which sounds like a time saver. The catch is that it does not notice when your data or an analysis script changes, so a frozen chapter can quietly keep showing old numbers. The starter keeps heavy computation in the scripts and re-runs them only when needed, so rendering stays fast without that risk. Second, **both `pdf` and `docx` formats** are declared from day one, because [Chapter 10](#word) (supervisors) depends on the Word route always working.
 
-One source, three outputs: the same results section rendered to each declared format:
+Because the formats are declared once, the same chapter files produce every version of the thesis. Here is the same results section in each:
 
 <Tabs labels={['quarto render --to pdf', '--to docx', '--to html']}>
   <div slot="panel-0">
@@ -84,14 +84,14 @@ One source, three outputs: the same results section rendered to each declared fo
 
 <Sub n="7.3">Rendering</Sub>
 
-`quarto render` builds everything, all formats. `quarto preview` is the writing mode: a live preview that refreshes as you save: browser on one screen, editor on the other, thesis rebuilding as you type.
+Clicking **Render** in RStudio builds the chapter you are looking at. Typing `quarto render` in the Terminal builds the whole thesis in every format. When you are writing for a long stretch, `quarto preview` is pleasant: it opens a live preview that refreshes each time you save, so you can keep the text on one side of the screen and the finished thesis on the other.
 
 <Sub n="7.4">University formatting requirements</Sub>
 
-- **Check for an existing template.** Search "quarto thesis template &lt;your university&gt;". Many exist (e.g. the `quarto-thesis` extension collection). Installing one is `quarto use template <repo>`.
-- **Adjust `_quarto.yml`.** Margins, font size, spacing, and paper size are all YAML options (`geometry`, `fontsize`, `linestretch`, `papersize`), which covers most requirement lists.
-- **`include-in-header` for special LaTeX** (custom title pages, committee pages). Keep such LaTeX in a separate `preamble.tex` and include it from YAML, so your chapters stay clean.
+- **Look for an existing template first.** Search for "quarto thesis template" and the name of your university. Many universities already have one, and installing it is a single command, `quarto use template` followed by the template's address.
+- **Otherwise, adjust `_quarto.yml`.** Margins, font size, line spacing and paper size are each one setting (`geometry`, `fontsize`, `linestretch`, `papersize`), which covers most universities' requirements.
+- **For unusual requirements**, such as a special title page, put the extra formatting in a separate file (`preamble.tex`) and include it from `_quarto.yml` with `include-in-header`, so your chapters stay clean. Most students never need this.
 
-Do this configuration in week one with dummy text, not in submission week.
+Do this in your first weeks, while the thesis is still mostly placeholder text, rather than in the week you submit.
 
 </Chapter>

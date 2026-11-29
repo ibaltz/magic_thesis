@@ -4,10 +4,12 @@ import Checklist from '../components/Checklist.astro';
 
 <Chapter id="apx" kicker="// appendix A" title="Cheatsheet" gold={true} variant="apx-first" headingId="apx-a">
 
-<Terminal title="daily commands" code={`quarto preview               # live-preview while writing
-quarto render                # full build, all formats
-quarto render --to pdf       # one format only
-git add -A && git commit -m "message" && git push`} />
+The commands and snippets you will reach for most often, on one page.
+
+<Terminal title="daily commands" code={`quarto preview               # live preview while writing
+quarto render                # build the whole thesis, all formats
+quarto render --to docx      # one format only
+git add -A && git commit -m "message" && git push   # with Git (optional)`} />
 
 **Citations.** `[@key]` parenthetical · `@key` narrative · `[@a; @b]` multiple · `[@key, p. 44]` locator
 
@@ -15,15 +17,18 @@ git add -A && git commit -m "message" && git push`} />
 
 **Inline stats.** `` `{r} round(mean(x), 1)` ``
 
-<Terminal title="key R one-liners" code={`here::here("data","processed","f.csv")   # portable paths
-renv::snapshot()                          # freeze packages
-renv::restore()                           # rebuild library
+<Terminal title="key R one-liners" code={`source("setup.R")                         # install what the thesis needs
+here::here("data","processed","f.csv")   # paths that work on any computer
+renv::snapshot()                          # record package versions (optional)
+renv::restore()                           # reinstall those versions
 set.seed(42)                              # fix randomness
 sessioninfo::session_info()               # environment record`} />
 
 </Chapter>
 
 <Chapter id="apx-b" kicker="// appendix B" title="<code style='font-size:0.9em'>.gitignore</code> template" gold={true} variant="apx">
+
+Only relevant if you use Git. This file tells Git which files to leave out of your history: things that are rebuilt every time you render, and files your computer creates by itself. The starter already contains it.
 
 <Terminal title=".gitignore" code={`# R
 .Rproj.user/
@@ -57,9 +62,12 @@ Thumbs.db
 
 <Chapter id="apx-c" kicker="// appendix C" title="Complete <code style='font-size:0.9em'>_quarto.yml</code> template" gold={true} variant="apx">
 
+A fuller version of the file that controls your thesis, with the optional settings most students eventually want. Lines marked optional can be left out.
+
 <Terminal title="_quarto.yml" code={`project:
   type: book
   output-dir: _book
+  execute-dir: project   # code runs from the thesis folder
 
 book:
   title: "Thesis title"
@@ -90,6 +98,8 @@ format:
     papersize: a4
     toc: true
     toc-depth: 2
+    lof: true                          # list of figures
+    lot: true                          # list of tables
     number-sections: true
     geometry:
       - margin=25mm
