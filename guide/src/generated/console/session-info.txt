@@ -1,27 +1,27 @@
 ─ Session info ───────────────────────────────────────────────────────────────
  setting  value
- version  R version 4.6.1 (2026-06-24)
- os       Ubuntu 24.04.4 LTS
+ version  R version 4.6.2 (2026-10-29)
+ os       Ubuntu 26.04.1 LTS
  system   x86_64, linux-gnu
  ui       X11
  language (EN)
  collate  C.UTF-8
  ctype    C.UTF-8
  tz       UTC
- date     2026-08-27
- pandoc   3.1.3 @ /usr/bin/pandoc
- quarto   1.10.18 @ /usr/local/bin/quarto
+ date     2026-11-29
+ pandoc   3.7.0.2 @ /usr/bin/pandoc
+ quarto   1.11.9 @ /usr/local/bin/quarto
 
 ─ Packages ───────────────────────────────────────────────────────────────────
  package      * version  date (UTC) lib source
  backports      1.5.1    2026-04-03 [1] RSPM
- bayestestR     0.18.1   2026-05-24 [1] RSPM
+ bayestestR     0.20.0   2026-10-16 [1] RSPM
  broom          1.0.13   2026-05-14 [1] any (@1.0.13)
  checkmate      2.3.4    2026-02-03 [1] RSPM
  cli            3.6.6    2026-04-09 [1] RSPM
- curl           8.0.0    2026-08-25 [1] RSPM
+ curl           8.2.0    2026-11-23 [1] RSPM
  data.table     1.18.6.1 2026-08-24 [1] RSPM
- datawizard     1.3.1    2026-04-26 [1] RSPM
+ datawizard     1.5.0    2026-11-04 [1] RSPM
  digest         0.6.39   2025-11-19 [1] RSPM
  dplyr          1.2.1    2026-04-03 [1] RSPM
  evaluate       1.0.5    2025-08-27 [1] RSPM
@@ -29,21 +29,21 @@
  fastmap        1.2.0    2024-05-15 [1] RSPM
  fs             2.1.0    2026-04-18 [1] RSPM
  generics       0.1.4    2025-05-09 [1] RSPM
- ggplot2      * 4.0.3    2026-04-22 [1] any (@4.0.3)
+ ggplot2      * 4.0.4    2026-11-14 [1] any (@4.0.4)
  glue           1.8.1    2026-04-17 [1] RSPM
- gt             1.3.0    2026-01-22 [1] any (@1.3.0)
+ gt             1.4.0    2026-10-15 [1] any (@1.4.0)
  gtable         0.3.6    2024-10-25 [1] RSPM
  here         * 1.0.2    2025-09-15 [1] any (@1.0.2)
  htmltools      0.5.9    2025-12-04 [1] RSPM
- insight        1.5.3    2026-08-25 [1] RSPM
+ insight        1.7.0    2026-10-30 [1] RSPM
  jsonlite       2.0.0    2025-03-27 [1] RSPM
  juicyjuice     0.1.0    2022-11-10 [1] RSPM
- knitr          1.51     2025-12-20 [1] any (@1.51)
+ knitr          1.52     2026-09-06 [1] any (@1.52)
  lifecycle      1.0.5    2026-01-08 [1] RSPM
  magrittr       2.0.5    2026-04-04 [1] RSPM
  modelsummary   2.6.0    2026-02-13 [1] any (@2.6.0)
- parameters     0.29.2   2026-06-28 [1] RSPM
- performance    0.17.1   2026-06-30 [1] RSPM
+ parameters     0.30.0   2026-10-15 [1] RSPM
+ performance    0.20.0   2026-11-20 [1] RSPM
  pillar         1.11.1   2025-09-17 [1] RSPM
  pkgconfig      2.0.3    2019-09-22 [1] RSPM
  purrr          1.2.2    2026-04-10 [1] RSPM
@@ -52,28 +52,28 @@
  Rcpp           1.1.2    2026-07-05 [1] RSPM
  rlang          1.3.0    2026-07-05 [1] RSPM
  rprojroot      2.1.1    2025-08-26 [1] RSPM
- S7             0.2.2    2026-04-22 [1] RSPM
- sass           0.4.10   2025-04-11 [1] RSPM
+ S7             1.0.0    2026-11-19 [1] RSPM
+ sass           0.5.0    2026-11-20 [1] RSPM
  scales         1.4.0    2025-04-24 [1] RSPM
  sessioninfo    1.2.4    2026-06-04 [1] any (@1.2.4)
  stringi        1.8.9    2026-08-04 [1] RSPM
  stringr        1.6.0    2025-11-04 [1] RSPM
  svglite        2.2.2    2025-10-21 [1] any (@2.2.2)
- systemfonts    1.3.2    2026-03-05 [1] RSPM
+ systemfonts    1.3.4    2026-11-21 [1] RSPM
  tables         0.9.35   2026-06-04 [1] RSPM
- textshaping    1.0.5    2026-03-06 [1] RSPM
+ textshaping    1.1.0    2026-11-20 [1] RSPM
  tibble         3.3.1    2026-01-11 [1] RSPM
  tidyr          1.3.2    2025-12-19 [1] RSPM
  tidyselect     1.2.1    2024-03-11 [1] RSPM
- V8             8.2.0    2026-04-21 [1] RSPM
+ V8             8.3.0    2026-11-20 [1] RSPM
  vctrs          0.7.3    2026-04-11 [1] RSPM
  withr          3.0.3    2026-06-19 [1] RSPM
- xfun           0.60     2026-07-09 [1] RSPM
+ xfun           0.62     2026-10-16 [1] RSPM
  xml2           1.6.0    2026-06-22 [1] RSPM
 
  [1] /home/runner/work/_temp/Library
- [2] /opt/R/4.6.1/lib/R/site-library
- [3] /opt/R/4.6.1/lib/R/library
+ [2] /opt/R/4.6.2/lib/R/site-library
+ [3] /opt/R/4.6.2/lib/R/library
  * ── Packages attached to the search path.
 
 ──────────────────────────────────────────────────────────────────────────────
