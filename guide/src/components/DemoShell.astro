@@ -1,0 +1,94 @@
+---
+/** The frame every hands-on demo shares: the code a student would edit on the
+ *  left, the rendered thesis on the right, and a picker for which version of
+ *  the code to "render". Every state is pre-rendered at build time from the
+ *  pipeline's artifacts; switching only shows a different, already-built one.
+ *
+ *  Children are output panels marked `data-when="<state id>"`, `hidden` unless
+ *  they belong to the initial state. Numbers inside them that can change carry
+ *  `data-k="<key>"`, so the client script can highlight what moved.
+ */
+interface State {
+  id: string;
+  label: string;
+  code: string; // the file's relevant lines in this state
+}
+interface Props {
+  id: string; // unique per page, names the radio group
+  title: string; // what the demo shows, e.g. "change the data, watch the statistics"
+  file: string; // the file the code lives in
+  states: State[];
+  initial?: string;
+  outputLabel?: string;
+  exercise?: { href: string; label: string };
+}
+const {
+  id,
+  title,
+  file,
+  states,
+  initial = states[0].id,
+  outputLabel = 'quarto render → the thesis',
+  exercise,
+} = Astro.props;
+
+const base = states[0].code.split('\n');
+const linesFor = (code: string) =>
+  code.split('\n').map((text, i) => ({ text, changed: text !== base[i] }));
+---
+
+<section class="demo" data-demo data-state={initial} aria-label={title}>
+  <header class="demo__bar">
+    <span class="demo__label">try it · {title}</span>
+    <fieldset class="demo__picker">
+      <legend class="demo__legend">Render the thesis with</legend>
+      {states.map((s) => (
+        <label class="demo__opt">
+          <input
+            type="radio"
+            name={`demo-${id}`}
+            value={s.id}
+            checked={s.id === initial}
+            data-demo-state
+          />
+          <span>{s.label}</span>
+        </label>
+      ))}
+    </fieldset>
+  </header>
+
+  <div class="demo__stage">
+    <div class="demo__src">
+      <div class="term">
+        <div class="term__bar">
+          <span class="term__dot"></span><span class="term__dot"></span><span class="term__dot"></span>
+          <span class="term__title">{file}</span>
+        </div>
+        {states.map((s) => (
+          <pre data-when={s.id} hidden={s.id !== initial}><code>{linesFor(s.code).map((l) => (
+            <span class:list={['demo__line', { 'demo__line--changed': l.changed }]}>{l.text || ' '}</span>
+          ))}</code></pre>
+        ))}
+        <div class="demo__cmd"><span class="p">$</span> quarto render</div>
+      </div>
+      <p class="demo__hint">
+        Pick a version above. The highlighted line is the only edit; everything
+        on the right is rebuilt from it.
+      </p>
+    </div>
+
+    <div class="demo__out">
+      <div class="outpane">
+        <div class="outpane__bar">{outputLabel}</div>
+        <div class="outpane__body"><slot /></div>
+      </div>
+    </div>
+  </div>
+
+  {(Astro.slots.has('foot') || exercise) && (
+    <footer class="demo__foot">
+      <slot name="foot" />
+      {exercise && <a class="demo__try" href={exercise.href}>{exercise.label} →</a>}
+    </footer>
+  )}
+</section>

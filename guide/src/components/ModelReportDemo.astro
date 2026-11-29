@@ -1,0 +1,97 @@
+---
+/** The centrepiece demo: a results paragraph that reports the model properly
+ *  (F with both degrees of freedom, p, partial eta squared, R² and adjusted
+ *  R²), and the switches in R/00-clean-data.R that decide which data go in.
+ *  Every number comes from stats.json; the figure and table from the
+ *  pipeline's generated files. Nothing here is typed by hand.
+ */
+import stats from '../generated/stats.json';
+import figAll from '../generated/figures/fig-yield.svg?raw';
+import figClean from '../generated/figures/fig-yield-clean.svg?raw';
+import figFert from '../generated/figures/fig-yield-fertilised.svg?raw';
+import tblAll from '../generated/tables/tbl-anova.html?raw';
+import tblClean from '../generated/tables/tbl-anova-clean.html?raw';
+import tblFert from '../generated/tables/tbl-anova-fertilised.html?raw';
+import DemoShell from './DemoShell.astro';
+import FigureOut from './FigureOut.astro';
+import ResultTable from './ResultTable.astro';
+import PaperPage from './PaperPage.astro';
+
+interface Props {
+  id?: string;
+  figure?: boolean;
+  table?: boolean;
+  exercise?: { href: string; label: string };
+}
+const { id = 'model', figure = false, table = false, exercise } = Astro.props;
+
+const switches = (waterlogged: boolean, fertilised: boolean) =>
+  [
+    `exclude_waterlogged <- ${waterlogged ? 'TRUE ' : 'FALSE'}  # TRUE drops the two storm-damaged plots`,
+    `fertilised_only     <- ${fertilised ? 'TRUE ' : 'FALSE'}  # TRUE analyses only plots that got nitrogen`,
+  ].join('\n');
+
+const states = [
+  { id: 'all', label: `all ${stats.all.n} plots`, code: switches(false, false), s: stats.all, fig: figAll, tbl: tblAll },
+  { id: 'clean', label: `without the ${stats.clean.n_excluded} waterlogged plots`, code: switches(true, false), s: stats.clean, fig: figClean, tbl: tblClean },
+  { id: 'fertilised', label: 'fertilised plots only', code: switches(false, true), s: stats.fertilised, fig: figFert, tbl: tblFert },
+];
+
+const fixed = (x: number, d: number) => x.toFixed(d);
+const pText = (p: string) => (p.startsWith('<') ? `p < ${p.slice(1)}` : `p = ${p}`);
+const authoritative = stats.provenance?.authoritative;
+---
+
+<DemoShell
+  id={id}
+  title="change the data, watch the results paragraph"
+  file="R/00-clean-data.R"
+  states={states.map(({ id, label, code }) => ({ id, label, code }))}
+  outputLabel="quarto render → Chapter 3: Results"
+  exercise={exercise}
+>
+  {states.map(({ id, s, fig, tbl }) => (
+    <div data-when={id} hidden={id !== 'all'}>
+      <PaperPage inPane={true} header="3 · Results">
+        <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
+        <p>
+          Mean grain yield across the plots analysed was
+          <span class="inline-stat" data-k="mean">{fixed(s.mean_yield, 1)}</span>&nbsp;t/ha
+          (n&nbsp;=&nbsp;<span class="inline-stat" data-k="n">{s.n}</span>,
+          SD&nbsp;=&nbsp;<span class="inline-stat" data-k="sd">{fixed(s.sd_yield, 2)}</span>).
+          Nitrogen rate had a strong effect on grain yield,
+          <span class="inline-stat" data-k="f">F({s.df_treatment},&nbsp;{s.df_resid})&nbsp;=&nbsp;{fixed(s.f_stat_2dp, 2)}</span>,
+          <span class="inline-stat" data-k="p">{pText(s.p_value)}</span>,
+          partial&nbsp;η²&nbsp;=&nbsp;<span class="inline-stat" data-k="eta">{fixed(s.partial_eta2, 2)}</span>,
+          while blocks accounted for negligible variation,
+          <span class="inline-stat" data-k="fb">F(3,&nbsp;{s.df_resid})&nbsp;=&nbsp;{fixed(s.f_block, 2)}</span>,
+          <span class="inline-stat" data-k="pb">{pText(s.p_block)}</span>.
+          The model explained
+          <span class="inline-stat" data-k="r2pct">{fixed(s.r2 * 100, 1)}%</span> of the variance in yield
+          (R²&nbsp;=&nbsp;<span class="inline-stat" data-k="r2">{fixed(s.r2, 3)}</span>, adjusted
+          R²&nbsp;=&nbsp;<span class="inline-stat" data-k="adj">{fixed(s.adj_r2, 3)}</span>).
+        </p>
+        {figure && (
+          <FigureOut svg={fig} label="Figure 3.1" caption="Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals." />
+        )}
+        {table && (
+          <ResultTable html={tbl} label="Table 3.1" caption="Analysis of variance for grain yield." />
+        )}
+      </PaperPage>
+    </div>
+  ))}
+
+  <Fragment slot="foot">
+    <p class="demo__note">
+      Watch the degrees of freedom as well as the F statistic. Leaving out the
+      unfertilised plots removes a whole nitrogen rate, so the treatment has one
+      degree of freedom fewer. Typed by hand, that is exactly the kind of number
+      that stays wrong.
+    </p>
+    <span class="provenance">
+      {authoritative
+        ? <Fragment><span class="ok">●</span> every number above was computed by R from the raw data</Fragment>
+        : <Fragment><span class="pending">●</span> placeholder outputs: CI replaces these with the R-rendered originals</Fragment>}
+    </span>
+  </Fragment>
+</DemoShell>

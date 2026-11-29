@@ -1,6 +1,6 @@
 import Chapter from '../components/Chapter.astro';
 import Sub from '../components/Sub.astro';
-import OutlierDemo from '../components/OutlierDemo.astro';
+import ModelReportDemo from '../components/ModelReportDemo.astro';
 
 <Chapter id="ch1" num="01" kicker="// chapter 01" title="Why bother using this guide? The value and efficiency of making your thesis reproducible!">
 
@@ -10,7 +10,7 @@ In the Magic Thesis workflow, the same request means: change one line of code, t
 
 Don't take the claim on faith. This is this scenario, live. The figure, the table, and the paragraph below are generated from one raw dataset by the pipeline this guide teaches. Check it out:
 
-<OutlierDemo />
+<ModelReportDemo id="ch1" figure={true} table={true} exercise={{ href: '#ex1', label: 'Try it on your own thesis: Exercise 1' }} />
 
 That is the practical argument. There are three more:
 

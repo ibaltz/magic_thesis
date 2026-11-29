@@ -142,12 +142,30 @@ const {
         });
       });
 
-      // Outlier re-render demo
+      // Hands-on demos (DemoShell): show the chosen state's code and output,
+      // and briefly mark every number that differs from the state before.
       document.addEventListener('change', (e) => {
-        const t = e.target as HTMLInputElement;
-        if (!t?.matches?.('[data-outlier-toggle]')) return;
-        const demo = t.closest<HTMLElement>('[data-outlier]');
-        if (demo) demo.dataset.state = t.checked ? 'clean' : 'all';
+        const input = e.target as HTMLInputElement;
+        if (!input?.matches?.('[data-demo-state]')) return;
+        const demo = input.closest<HTMLElement>('[data-demo]');
+        if (!demo) return;
+        const prev = demo.dataset.state;
+        const next = input.value;
+        const before = new Map<string, string>();
+        demo.querySelectorAll<HTMLElement>(`[data-when="${prev}"] [data-k]`).forEach((el) => {
+          before.set(el.dataset.k!, el.textContent ?? '');
+        });
+        demo.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => {
+          el.hidden = el.dataset.when !== next;
+        });
+        demo.dataset.state = next;
+        demo.querySelectorAll<HTMLElement>(`[data-when="${next}"] [data-k]`).forEach((el) => {
+          el.classList.remove('is-changed');
+          if (before.has(el.dataset.k!) && before.get(el.dataset.k!) !== el.textContent) {
+            void el.offsetWidth; // restart the animation
+            el.classList.add('is-changed');
+          }
+        });
       });
     </script>
   </body>
