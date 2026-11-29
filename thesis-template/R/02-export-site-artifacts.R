@@ -32,7 +32,8 @@ raw <- read.csv(here("data", "raw", "trials.csv"), stringsAsFactors = FALSE)
 state_data <- list(
   all = as_design(prepare_trials(raw)),
   clean = as_design(prepare_trials(raw, exclude_waterlogged = TRUE)),
-  fertilised = as_design(prepare_trials(raw, fertilised_only = TRUE))
+  fertilised = as_design(prepare_trials(raw, fertilised_only = TRUE)),
+  both = as_design(prepare_trials(raw, exclude_waterlogged = TRUE, fertilised_only = TRUE))
 )
 fits <- lapply(state_data, fit_rcbd)
 
@@ -114,6 +115,7 @@ save_svg(
   yield_plot(state_data$fertilised, fits$fertilised, highlight_outliers = TRUE),
   "fig-yield-fertilised.svg"
 )
+save_svg(yield_plot(state_data$both, fits$both), "fig-yield-both.svg")
 save_svg(
   yield_plot(trials, fit_all, highlight_outliers = TRUE, accent = ALT_ACCENT),
   "fig-yield-accent.svg"
@@ -162,6 +164,7 @@ write_utf8(
   kable_anova(fits$fertilised),
   file.path(out_dir, "tables", "tbl-anova-fertilised.html")
 )
+write_utf8(kable_anova(fits$both), file.path(out_dir, "tables", "tbl-anova-both.html"))
 
 # gt: the publication-grade variant of the same table
 gt_anova <- gt::gt(anova_table(fit_all)) |>
@@ -270,6 +273,8 @@ clean_stats <- stats_for(clean, fit_clean)
 clean_stats$n_excluded <- sum(trials$is_outlier)
 fertilised_stats <- stats_for(state_data$fertilised, fits$fertilised)
 fertilised_stats$n_excluded <- sum(raw$n_rate == 0)
+both_stats <- stats_for(state_data$both, fits$both)
+both_stats$n_excluded <- nrow(raw) - nrow(state_data$both)
 
 jsonlite::write_json(
   list(
@@ -285,6 +290,7 @@ jsonlite::write_json(
     all = all_stats,
     clean = clean_stats,
     fertilised = fertilised_stats,
+    both = both_stats,
     n_rates = c(0L, 50L, 100L, 150L, 200L)
   ),
   file.path(out_dir, "stats.json"),

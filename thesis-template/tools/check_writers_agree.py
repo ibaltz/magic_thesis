@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 ALLOWED_TO_DIFFER = {"_note", "provenance"}
+REQUIRED_STATES = ("all", "clean", "fertilised", "both")
 
 
 def compare(a: object, b: object, path: str, problems: list[str]) -> None:
@@ -38,6 +39,12 @@ def main(r_dir: Path, py_dir: Path) -> int:
     r_stats = json.loads((r_dir / "stats.json").read_text(encoding="utf-8"))
     py_stats = json.loads((py_dir / "stats.json").read_text(encoding="utf-8"))
     compare(r_stats, py_stats, "", problems)
+
+    # Every data state the website's demos and editors switch between.
+    for name, stats in (("R", r_stats), ("Python", py_stats)):
+        for state in REQUIRED_STATES:
+            if state not in stats:
+                problems.append(f"{name} stats.json has no `{state}` state")
 
     def files(d: Path) -> set[str]:
         # README.md is the hand-written note in guide/src/generated/, not output.
