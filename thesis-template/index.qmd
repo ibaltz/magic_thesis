@@ -1,17 +1,14 @@
 # Preface {.unnumbered}
 
-This is not a real thesis. It is the **worked example** behind *The
-Reproducible Thesis* — a minimal Quarto book that follows every rule the guide
-teaches, small enough to read in ten minutes and real enough to pass the
-reproducibility drill.
+This is not a real thesis. It is the **worked example** behind Magic Thesis:
+a small Quarto book that follows every rule the guide teaches, short enough to
+read in ten minutes and real enough to rebuild itself from its raw data.
 
-Every figure, table, and in-text statistic in this book is computed at render
-time from `data/raw/trials.csv`. To rebuild everything from raw data:
+Every figure, table and in-text statistic in this book is computed when the
+book is rendered, from `data/raw/trials.csv`. To rebuild it, open
+`thesis.Rproj` in RStudio and click **Render**. The analysis runs first,
+automatically, whenever the data or a script has changed.
 
-```{.bash}
-Rscript run-all.R
-quarto render
-```
-
-If a number in the guide's website disagrees with a number in this book,
-something is broken — they are generated from the same pipeline.
+To see that in action, open `R/00-clean-data.R`, change one of the switches
+at the top from `FALSE` to `TRUE`, and render again. The Methods, Results and
+Discussion all follow.

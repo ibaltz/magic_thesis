@@ -10,19 +10,22 @@ ensure_pipeline()
 library(here)
 trials <- load_trials()
 fit <- readRDS(here("data", "processed", "fit_report.rds"))
+choices <- readRDS(here("data", "processed", "choices.rds"))
+k_rates <- nlevels(trials$n_rate_f)
 ```
 
 The trial applied five nitrogen rates (0, 50, 100, 150 and 200 kg ha^-1^) to
 winter wheat (*Triticum aestivum* L.) in four randomised complete blocks,
-`{r} nrow(trials)` plots in total. Grain yield was recorded per plot at
+`{r} choices$n_raw` plots in total. Grain yield was recorded per plot at
 harvest and is reported at 85% dry matter. Field notes flagged
-`{r} sum(trials$is_outlier)` plots as waterlogged after a storm; analyses are
-reported with and without them.
+`{r} choices$n_waterlogged` plots as waterlogged after a storm; the
+Discussion compares the results with and without them.
+`{r} describe_choices(choices, nrow(trials))`
 
 ## Statistical model {#sec-model}
 
 Yield was analysed by analysis of variance for a randomised complete block
-design, with nitrogen rate as a five-level treatment factor:
+design, with nitrogen rate as a `{r} n_word(k_rates)`-level treatment factor:
 
 $$
 Y_{ij} = \mu + \beta_i + \tau_j + \varepsilon_{ij}
@@ -30,11 +33,11 @@ $$ {#eq-model}
 
 where $\beta_i$ is the effect of block $i$ (four blocks,
 `{r} anova(fit)["block", "Df"]` degrees of freedom) and $\tau_j$ the
-effect of nitrogen rate $j$ (five rates,
+effect of nitrogen rate $j$ (`{r} n_word(k_rates)` rates,
 `{r} anova(fit)["n_rate_f", "Df"]` degrees of freedom). Treating rate as
 a factor rather than a continuous covariate makes no assumption about the
 shape of the response, which is what allows the plateau in @sec-results to
 emerge from the treatment means rather than being imposed by the model.
 
-@eq-model was fitted by ordinary least squares. All analysis used R; the
-exact package versions are recorded in the appendix and in `renv.lock`.
+@eq-model was fitted by ordinary least squares. All analysis used R, and the
+exact package versions are recorded in the appendix.

@@ -31,7 +31,7 @@ the treatment means unchanged, which is the pattern expected when outliers
 add noise rather than signal.
 
 Because every number in this chapter is computed at render time, the
-sensitivity analysis above *is* the manuscript: flipping the outlier filter
-in `R/01-fit-models.R` and re-rendering regenerates every statistic, figure
-and table consistently. That property — not any individual result — is what
-this demo exists to demonstrate.
+sensitivity analysis above *is* the manuscript: changing a switch at the top
+of `R/00-clean-data.R` and clicking Render regenerates every statistic,
+figure and table consistently. That property, not any individual result, is
+what this demo exists to demonstrate.

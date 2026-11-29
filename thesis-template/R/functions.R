@@ -112,3 +112,57 @@ ensure_pipeline <- function(root = ".") {
   if (stale) source(file.path(root, "run-all.R"), local = new.env())
   invisible(NULL)
 }
+
+#' Tidy an anova() into the thesis's reporting shape: rates named plainly,
+#' p-values never printed as 0, blanks instead of NA in the residual row.
+anova_table <- function(model) {
+  tab <- broom::tidy(stats::anova(model))
+  tab$term <- sub("n_rate_f", "n_rate", tab$term, fixed = TRUE)
+  tab$p.value <- ifelse(is.na(tab$p.value), "", fmt_p(tab$p.value))
+  tab$statistic <- ifelse(is.na(tab$statistic), "", sprintf("%.2f", tab$statistic))
+  tab
+}
+
+#' Partial eta squared for one term: SS_term / (SS_term + SS_residual).
+partial_eta2 <- function(model, term = "n_rate_f") {
+  a <- stats::anova(model)
+  a[term, "Sum Sq"] / (a[term, "Sum Sq"] + a["Residuals", "Sum Sq"])
+}
+
+#' "p < 0.001" or "p = 0.774", ready to drop into a sentence.
+report_p <- function(p) {
+  ifelse(p < 0.001, "p < 0.001", paste("p =", fmt_p(p)))
+}
+
+#' A number with exactly two decimals, as text ("9.60", not "9.6").
+f2 <- function(x) formatC(x, format = "f", digits = 2)
+
+#' Small whole numbers as words, for prose ("five rates").
+n_word <- function(k) {
+  words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+  ifelse(k >= 1 & k <= 9, words[pmax(1, pmin(9, k))], as.character(k))
+}
+
+#' One sentence saying which plots the analysis used, from the switches.
+describe_choices <- function(choices, n_analysed) {
+  w <- choices$exclude_waterlogged
+  f <- choices$fertilised_only
+  if (!w && !f) {
+    sprintf("All %d plots were analysed.", n_analysed)
+  } else if (w && !f) {
+    sprintf(
+      "The %d waterlogged plots were excluded, leaving %d plots for analysis.",
+      choices$n_waterlogged, n_analysed
+    )
+  } else if (!w && f) {
+    sprintf(
+      "Only the fertilised plots were analysed: the %d plots that received no nitrogen were left out, leaving %d.",
+      choices$n_unfertilised, n_analysed
+    )
+  } else {
+    sprintf(
+      "The %d plots that received no nitrogen and the %d waterlogged plots were left out, leaving %d plots for analysis.",
+      choices$n_unfertilised, choices$n_waterlogged, n_analysed
+    )
+  }
+}
