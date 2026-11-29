@@ -1,31 +1,32 @@
-# The guide's own Appendix B template, applied to the demo.
-# (data/ IS tracked here — it is small, simulated, and unrestricted.)
+# Files Git should leave out of your thesis history.
 
-# R
+# RStudio and R session files
 .Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
 
-# renv library (lockfile IS tracked)
+# renv's package library (renv.lock itself IS kept)
 renv/library/
 renv/staging/
 
-# Quarto build artifacts
+# Made by rendering, rebuilt every time
 /.quarto/
 _book/
 *_files/
 _freeze/
 
-# Rule 3: outputs are disposable. Everything here is rebuilt by run-all.R in
-# seconds, and committing it produced a churning binary diff on every CI run.
+# Made by the analysis scripts, rebuilt when needed
 data/processed/
 
-# LaTeX intermediates
+# LaTeX leftovers from PDF rendering
 *.aux
 *.log
 *.toc
 
-# OS noise
+# Files your operating system creates
 .DS_Store
 Thumbs.db
+
+# Uncomment the next line if your data must not leave this computer:
+# data/

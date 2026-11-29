@@ -1,0 +1,66 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import ConsoleOut from '../components/ConsoleOut.astro';
+import Example from '../components/Example.astro';
+import OutPane from '../components/OutPane.astro';
+import FileTree from '../components/FileTree.astro';
+import headTrials from '../generated/console/head-trials.txt?raw';
+
+<Chapter id="structure" num="05" kicker="// chapter 05" title="One folder to rule them all: project structure">
+
+Most of the trouble that makes a thesis hard to rebuild comes from scattered files: the data on a USB stick, a script in `Downloads`, the text on OneDrive, a figure you emailed to yourself. The remedy is simple: keep everything in one folder, organised the same way every time. The starter you downloaded already is that folder. This chapter explains why it is arranged the way it is, so you can keep it that way as it grows.
+
+<Sub n="5.1">The structure</Sub>
+
+<FileTree />
+
+<p class="note">hover a row: the notes explain what each part is for</p>
+
+<Sub n="5.2">The three rules that make it work</Sub>
+
+**Rule 1: raw data is never edited.** The files in `data/raw/` are your original data, exactly as you received or recorded them. You never open them in Excel to "fix" something and save, and you never rename them. Every correction or exclusion happens in code, in `R/00-clean-data.R`, which writes its result to `data/processed/`. That way the script is also the record of what you changed and why, which is exactly what an examiner may ask about. The switches you used in the practice exercises live there for this reason.
+
+**Rule 2: file paths start from the project folder.** A path like `C:/Users/you/Desktop/thesis/data/file.csv` only works on one computer. The `here` package builds paths from the project folder instead, so the same code works on your laptop, a university PC, or the new computer you buy next year:
+
+<Example>
+  <div slot="source">
+    <Terminal title="R console" code={`library(here)
+d <- read.csv(here("data", "processed", "trials.csv"))
+head(d[, 1:4])`} />
+  </div>
+  <OutPane slot="output" label="R answers: the file loads on any machine">
+    <ConsoleOut title="R console" text={headTrials} />
+  </OutPane>
+</Example>
+
+`here()` finds the project folder by itself, because you opened the project through `thesis.Rproj`.
+
+**Rule 3: anything made by code can be thrown away.** Everything in `data/processed/`, every rendered figure and table, and the finished thesis itself can be deleted and made again by rendering. A useful test: if deleting a file would worry you, it either belongs in `data/raw/` or should be produced by code.
+
+<Sub n="5.3">Optional: record your package versions with renv</Sub>
+
+R packages are updated from time to time, and very occasionally an update changes a result. If you want to be able to rebuild your thesis with exactly the package versions you used, the `renv` package can record them. You do not need this on day one; it is worth setting up once your analysis has settled.
+
+<Example>
+  <div slot="source">
+    <Terminal title="R console" code={`install.packages("renv")
+renv::init()        # once, to start recording
+renv::snapshot()    # whenever you add or update packages`} />
+  </div>
+  <OutPane slot="output" label="renv answers">
+    <ConsoleOut title="R console" text={`> renv::init()
+- Linking packages into the project library ... Done!
+- Lockfile written to "~/thesis/renv.lock".
+- renv activated -- please restart the R session.
+
+> renv::snapshot()
+The following package(s) will be updated in the lockfile:
+  ggplot2   [3.5.1 -> 3.5.2]
+- Lockfile written to "~/thesis/renv.lock".`} />
+  </OutPane>
+</Example>
+
+This writes a file called `renv.lock` that lists every package and its version. On another computer, `renv::restore()` installs exactly that set. If you use Git, keep `renv.lock` in it.
+
+</Chapter>

@@ -1,0 +1,128 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import ConsoleOut from '../components/ConsoleOut.astro';
+import Checklist from '../components/Checklist.astro';
+import Tabs from '../components/Tabs.astro';
+
+<Chapter id="workflow" num="12" kicker="// chapter 12" title="The daily workflow, assembled">
+
+This chapter puts the pieces together into a routine for an ordinary working day. It is short on purpose: once the project is set up, the overhead is a couple of minutes a day.
+
+<div class="panel" aria-label="The daily loop: open, write and render, save a snapshot" style="margin-top: 4px;">
+  <div class="panel__label">the daily loop · a few minutes of overhead</div>
+  <div class="flow">
+    <span class="flow__box">open thesis.Rproj</span>
+    <span aria-hidden="true" class="flow__sep flow__sep--teal">→</span>
+    <span class="flow__box flow__box--teal">write · render</span>
+    <span aria-hidden="true" class="flow__sep flow__sep--teal">→</span>
+    <span class="flow__box">commit · push (with Git)</span>
+    <span aria-hidden="true" class="flow__sep">↺ tomorrow</span>
+  </div>
+</div>
+
+<Sub n="12.1">Starting a session (2 minutes)</Sub>
+
+- Open your thesis by double-clicking `thesis.Rproj`, so RStudio works from the right folder.
+- If you use Git and work on more than one computer, click **Pull** (the blue down arrow) in the Git tab to fetch yesterday's work. On a single computer, skip this.
+- Optionally, type `quarto preview` in the Terminal. It keeps a live preview open and refreshes it every time you save, which is pleasant when you are writing a lot.
+
+<Sub n="12.2">During the session</Sub>
+
+- Write in the `.qmd` files and render whenever you want to see the result.
+- Need a new reference? Save it from your browser with the Zotero button. It appears in `references.bib` by itself, and typing `@` in your text lets you pick it.
+- Writing a number that R calculated? Use inline code, never typed digits.
+- Adding a slow analysis step? Put it in a numbered script in `R/`, save its result to `data/processed/`, and add the script to `run-all.R`.
+- About to try something risky? If you use Git, commit first: you can always come back to that snapshot.
+
+<Sub n="12.3">Ending a session (1 minute)</Sub>
+
+Render once more to make sure everything still builds. If you use Git, commit your changes with a short message and push them, as described in [the Git chapter](#git):
+
+<Terminal title="terminal" code={`git add -A
+git commit -m "Draft discussion §4.2; add residual diagnostics figure"
+git push`} />
+
+Then close the laptop. Your text, code, data, references and (with Git) their whole history are in one folder that rebuilds itself whenever you need it.
+
+<Sub n="12.4">Milestone checklist (drafts, submission)</Sub>
+
+<Checklist
+  prefix="m"
+  note="progress is saved in your browser"
+  items={[
+    '<code>quarto render --to html</code> and <code>--to docx</code> complete with no errors from a clean state (and <code>--to pdf</code>, if you submit a PDF)',
+    'Reproducibility drill (§9.4) passes on a fresh clone',
+    'If you use renv: <code>renv::snapshot()</code> is current',
+    'No typed-by-hand statistics remain (search your <code>.qmd</code>s for suspicious digits)',
+    'Every figure/table is referenced in text at least once (<code>@fig-</code>, <code>@tbl-</code>)',
+    'Citation style <code>.csl</code> matches the requirement',
+    'If you use Git, tag the version: <code>git tag -a submission-2027-03 -m "Submitted"</code> and <code>git push --tags</code>',
+    'Archive the rendered PDF <em>and</em> a zip of the whole thesis folder to university storage',
+  ]}
+/>
+
+<Sub n="12.5">When things break: the five-minute first-aid</Sub>
+
+Sooner or later a render will fail. That is normal, and almost always quick to fix. Each tab below shows a real error message, exactly as your screen will show it, with the fix underneath.
+
+<Tabs labels={['render fails', '@key?', 'LaTeX error', 'figure wrong in PDF', 'push rejected']}>
+  <div slot="panel-0">
+    <ConsoleOut title="quarto render · the error names file and chunk" text={`$ quarto render
+[4/6] chapters/03-results.qmd
+
+Quitting from lines 12-18 (03-results.qmd) [fig-yield]
+Error in ggplot(trials, aes(n_rate, yield)) :
+  object 'trials' not found
+Execution halted`} />
+
+    <p>**Read the error from the top.** Quarto tells you the file and the chunk where it stopped. Most of the time the cause is one of three things: something used before it was created (here, a chunk uses <code>trials</code> before the chunk that loads it), a missing package (run <code>setup.R</code> again), or a mistake in the settings at the top of a file, where indentation matters.</p>
+  </div>
+  <div slot="panel-1">
+    <ConsoleOut title="rendered output · a citation didn't resolve" text={`Nitrogen losses dominate the budget (vankuelen1986?).
+
+WARNING: citeproc: reference 'vankuelen1986' not found`} />
+
+    <p>**The citation key does not match.** Compare the key in your text with the one Zotero shows for that reference (Better BibTeX displays it in the item pane). Here two letters are swapped: <code>vankuelen</code> instead of <code>vankeulen</code>. If the keys match, check that <code>references.bib</code> is the file Zotero keeps updated.</p>
+  </div>
+  <div slot="panel-2">
+    <ConsoleOut title="pdflatex · the log names the culprit" text={`! Undefined control sequence.
+l.847 \\celsius
+
+Error: LaTeX failed to compile Thesis.tex.
+See Thesis.log for more information.`} />
+
+    <p>**Find out whether the problem is your content or the PDF step.** Render the web version with <code>quarto render --to html</code>. If that works, the problem is specific to PDF, usually a special character or command; the log file named in the error says which. Here it is a <code>\celsius</code> command; writing <code>°C</code> as plain text fixes it.</p>
+  </div>
+  <div slot="panel-3">
+    <ConsoleOut title="the symptom · squashed axis labels, PDF only" text={`# HTML: figure looks fine.  PDF: labels overlap, points cramped.
+# PDF and HTML have different default figure sizes.
+
+#| label: fig-yield
+#| fig-width: 6.5      # <- set them explicitly; problem gone
+#| fig-height: 4`} />
+
+    <p>**Give the figure an explicit size** with the chunk options <code>fig-width</code> and <code>fig-height</code>. PDF and web versions use different default sizes, so a figure that looks right in one can look wrong in the other.</p>
+  </div>
+  <div slot="panel-4">
+    <ConsoleOut title="git push · rejected" text={`$ git push
+To github.com:you/thesis.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs
+
+$ git pull --rebase
+Successfully rebased and updated refs/heads/main.
+$ git push
+   f3a91c2..8be22d1  main -> main`} />
+
+    <p>**For Git users: pull first, then push.** This happens when you saved work from another computer and this one has not fetched it yet. Click <strong>Pull</strong> in the Git tab (or run <code>git pull --rebase</code>), then push again.</p>
+  </div>
+</Tabs>
+
+For anything not covered here, search for the exact error message together with the word "quarto". Almost every error has been met and solved by someone before. AI assistants can help too; just make sure you understand what a suggested fix does, and why the problem happened, before you apply it.
+
+<blockquote class="pullquote">Spend the final month of your thesis improving arguments instead of hunting inconsistent numbers.</blockquote>
+
+<p>Set it all up in your first weeks. Your future self, in submission week, will be grateful.</p>
+
+</Chapter>

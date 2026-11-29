@@ -4,10 +4,13 @@ import Checklist from '../components/Checklist.astro';
 
 <Chapter id="apx" kicker="// appendix A" title="Cheatsheet" gold={true} variant="apx-first" headingId="apx-a">
 
-<Terminal title="daily commands" code={`quarto preview               # live-preview while writing
-quarto render                # full build, all formats
-quarto render --to pdf       # one format only
-git add -A && git commit -m "message" && git push`} />
+The commands and snippets you will reach for most often, on one page.
+
+<Terminal title="daily commands" code={`quarto preview               # live preview while writing
+quarto render --to html      # build the whole thesis as a web page
+quarto render --to docx      # the Word version
+quarto render                # every format, PDF included (needs TinyTeX)
+git add -A && git commit -m "message" && git push   # with Git (optional)`} />
 
 **Citations.** `[@key]` parenthetical · `@key` narrative · `[@a; @b]` multiple · `[@key, p. 44]` locator
 
@@ -15,9 +18,10 @@ git add -A && git commit -m "message" && git push`} />
 
 **Inline stats.** `` `{r} round(mean(x), 1)` ``
 
-<Terminal title="key R one-liners" code={`here::here("data","processed","f.csv")   # portable paths
-renv::snapshot()                          # freeze packages
-renv::restore()                           # rebuild library
+<Terminal title="key R one-liners" code={`source("setup.R")                         # install what the thesis needs
+here::here("data","processed","f.csv")   # paths that work on any computer
+renv::snapshot()                          # record package versions (optional)
+renv::restore()                           # reinstall those versions
 set.seed(42)                              # fix randomness
 sessioninfo::session_info()               # environment record`} />
 
@@ -25,41 +29,51 @@ sessioninfo::session_info()               # environment record`} />
 
 <Chapter id="apx-b" kicker="// appendix B" title="<code style='font-size:0.9em'>.gitignore</code> template" gold={true} variant="apx">
 
-<Terminal title=".gitignore" code={`# R
+Only relevant if you use Git. This file tells Git which files to leave out of your history: things that are rebuilt every time you render, and files your computer creates by itself. The starter already contains it.
+
+<Terminal title=".gitignore" code={`# Files Git should leave out of your thesis history.
+
+# RStudio and R session files
 .Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
 
-# renv library (lockfile IS tracked)
+# renv's package library (renv.lock itself IS kept)
 renv/library/
 renv/staging/
 
-# Quarto build artifacts
+# Made by rendering, rebuilt every time
 /.quarto/
 _book/
 *_files/
-*.html
+_freeze/
 
-# LaTeX intermediates
+# Made by the analysis scripts, rebuilt when needed
+data/processed/
+
+# LaTeX leftovers from PDF rendering
 *.aux
 *.log
 *.toc
 
-# OS noise
+# Files your operating system creates
 .DS_Store
 Thumbs.db
 
-# UNCOMMENT if your data must not leave this machine:
+# Uncomment the next line if your data must not leave this computer:
 # data/`} />
 
 </Chapter>
 
 <Chapter id="apx-c" kicker="// appendix C" title="Complete <code style='font-size:0.9em'>_quarto.yml</code> template" gold={true} variant="apx">
 
+A fuller version of the file that controls your thesis, with the optional settings most students eventually want. Lines marked optional can be left out.
+
 <Terminal title="_quarto.yml" code={`project:
   type: book
   output-dir: _book
+  execute-dir: project   # code runs from the thesis folder
 
 book:
   title: "Thesis title"
@@ -83,7 +97,6 @@ execute:
   echo: false
   warning: false
   message: false
-  freeze: auto
 
 format:
   pdf:
@@ -91,6 +104,8 @@ format:
     papersize: a4
     toc: true
     toc-depth: 2
+    lof: true                          # list of figures
+    lot: true                          # list of tables
     number-sections: true
     geometry:
       - margin=25mm
@@ -113,16 +128,15 @@ format:
   prefix="d"
   note="progress is saved in your browser"
   items={[
-    'Install R, RStudio, Quarto, TinyTeX, Git, Zotero + Better BibTeX (<a href="#ch2">Ch. 2</a>)',
-    '<code>git config</code> name/email; GitHub account; <code>usethis</code> token (<a href="#ch2">Ch. 2</a>)',
-    '<code>quarto create project book thesis</code>; render the skeleton (<a href="#ch6">Ch. 6</a>)',
-    'Create folder structure: <code>R/</code>, <code>data/raw/</code>, <code>data/processed/</code>, <code>figures/</code> (<a href="#ch3">Ch. 3</a>)',
-    '<code>renv::init()</code> (<a href="#ch3">Ch. 3</a>)',
-    '<code>usethis::use_git()</code>; <code>usethis::use_github(private = TRUE)</code>; set <code>.gitignore</code> (<a href="#ch4">Ch. 4</a>)',
-    'BBT citation key formula; auto-export <code>references.bib</code> with <em>Keep updated</em> (<a href="#ch7">Ch. 7</a>)',
-    'Download your <code>.csl</code> style; wire into <code>_quarto.yml</code> (<a href="#ch7">Ch. 7</a>)',
-    'Configure university formatting with dummy text (<a href="#ch6">Ch. 6</a>)',
-    'First commit, first push, first render: you are operational',
+    'Install R, RStudio, Quarto (+ TinyTeX for PDF), Zotero + Better BibTeX (<a href="#install">Ch. 2</a>)',
+    'Download the starter, open <code>thesis.Rproj</code>, run <code>setup.R</code>, render it once (<a href="#starter">Ch. 3</a>)',
+    'Do the four practice exercises (<a href="#practice">Ch. 4</a>)',
+    'Set your title and name in <code>_quarto.yml</code> (<a href="#book">Ch. 7</a>)',
+    'Put your raw data in <code>data/raw/</code> and adapt <code>R/00-clean-data.R</code> (<a href="#structure">Ch. 5</a>)',
+    'BBT citation key formula; auto-export <code>references.bib</code> with <em>Keep updated</em> (<a href="#zotero">Ch. 8</a>)',
+    'Download your <code>.csl</code> style; wire it into <code>_quarto.yml</code> (<a href="#zotero">Ch. 8</a>)',
+    'Configure university formatting with dummy text (<a href="#book">Ch. 7</a>)',
+    'Optional: set up Git and a private GitHub copy (<a href="#git">Ch. 11</a>)',
   ]}
 />
 

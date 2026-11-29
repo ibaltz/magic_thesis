@@ -30,44 +30,29 @@ the first thing you do.
 ## Start your thesis
 
 You do **not** need a GitHub account, Git, or programming experience to begin.
-Follow the steps in order.
 
-1. **Download the files.** Click the green **`<> Code`** button at the top of
-   this page, then **Download ZIP**, and unzip it anywhere.
-2. **Take the template.** Copy `thesis-template/` somewhere convenient and
-   rename it after your project, e.g. `my-thesis/`. That folder is your thesis;
-   nothing else in the ZIP is needed to write one.
-3. **Install the toolkit** (R, RStudio, Quarto, Git, Zotero: all free, about
-   one hour, once). [Chapter 2 of the guide](https://ibaltz.github.io/magic_thesis/#ch2)
+1. **Install the toolkit:** R, RStudio, Quarto and Zotero, all free.
+   [The guide's installation chapter](https://ibaltz.github.io/magic_thesis/#install)
    walks through every click.
-4. **Open it as an RStudio project and install its packages.** In RStudio:
-   *File → New Project → Existing Directory*, then select your folder. This
-   creates a `.Rproj` file; from now on always open your thesis by
-   double-clicking that. Then, in the R console:
-
-   ```r
-   install.packages(readLines("DEPENDENCIES"))
-   ```
-
-5. **Check that it builds before you change anything.** In RStudio's
-   **Terminal** tab:
-
-   ```bash
-   quarto render
-   ```
-
-   Open `_book/index.html`. You should see the demo thesis, identical to
-   [the online copy](https://ibaltz.github.io/magic_thesis/thesis/). If you do,
-   your machine is fully set up and every problem from here on is your own
-   writing, which is the point.
-6. **Make it yours.** Put your data in `data/raw/`, write in `chapters/`,
-   adapt the scripts in `R/`, and set your title in `_quarto.yml`. Delete
-   `R/02-export-site-artifacts.R`; it only feeds this repository's website.
+2. **Download the starter:**
+   [**magic-thesis-starter.zip**](https://ibaltz.github.io/magic_thesis/magic-thesis-starter.zip).
+   Unzip it anywhere and rename the folder after your project if you like.
+   It contains only the thesis, nothing from this repository's website.
+3. **Double-click `thesis.Rproj`,** open `setup.R` and click **Source**. It
+   installs the R packages the thesis needs and ends with a checklist.
+4. **Open `chapters/03-results.qmd` and click Render.** The analysis runs
+   itself first. You should see the same results as
+   [the online copy](https://ibaltz.github.io/magic_thesis/thesis/).
+5. **Watch it update.** Change a switch at the top of `R/00-clean-data.R`
+   from `FALSE` to `TRUE` and render the results chapter again: every
+   statistic, the figure and the table follow.
 
 ## What's in the template
 
 ```
 thesis-template/
+├── thesis.Rproj             # double-click to open in RStudio
+├── setup.R                  # installs the packages, prints a checklist
 ├── _quarto.yml              # title, authors, chapter order, output formats
 ├── index.qmd                # preface
 ├── chapters/
@@ -79,14 +64,14 @@ thesis-template/
 │   └── A1-session-info.qmd  # exactly which software produced this document
 ├── R/
 │   ├── functions.R          # plotting theme and shared helpers
-│   ├── 00-clean-data.R      # raw → processed: validates, flags outliers
-│   └── 01-fit-models.R      # fits the models, saves them for the chapters
+│   ├── 00-clean-data.R      # your choices, then raw → processed
+│   └── 01-fit-models.R      # fits the model, saves it for the chapters
 ├── data/
 │   ├── raw/                 # canonical, committed, never written to
-│   └── processed/           # derived, disposable, rebuilt by run-all.R
+│   └── processed/           # derived, disposable, rebuilt when you render
 ├── references.bib           # exported from Zotero
 ├── DEPENDENCIES             # the R packages this thesis needs
-└── run-all.R                # the whole pipeline, one command
+└── run-all.R                # the analysis steps in order (runs itself)
 ```
 
 The rules that make it work are conventions, not magic: raw data is read-only,
@@ -101,7 +86,6 @@ analysis pipeline, and how to work with a supervisor who only wants Word
 files.
 
 - Read it: <https://ibaltz.github.io/magic_thesis/>
-- Its text as plain markdown: [`guide/guide-source.md`](guide/guide-source.md)
 - Its website source: [`guide/`](guide/)
 
 ## How this repository keeps itself honest
@@ -120,10 +104,17 @@ With R (≥ 4.3) and Quarto (≥ 1.4):
 
 ```bash
 cd thesis-template
-Rscript -e 'install.packages(readLines("DEPENDENCIES"))'
-Rscript run-all.R    # clean → fit models → export the website's artifacts
-quarto render        # the thesis itself: HTML + DOCX
+Rscript run-all.R                       # clean → fit the model
+Rscript R/02-export-site-artifacts.R    # the website's figures, tables, stats.json
+quarto render --to html                 # the thesis itself (also --to docx;
+                                        # --to pdf needs TinyTeX)
+python tools/test_starter.py            # the starter builds and updates itself
+python tools/build_starter.py --out magic-thesis-starter.zip
 ```
+
+The export script needs more packages than the thesis does (`svglite`, `gt`,
+`modelsummary`, `jsonlite`); CI installs them. The starter ZIP leaves out the
+export script and `tools/`, which exist only for this repository.
 
 The guide's website is Astro 5 + MDX, fully static:
 
@@ -139,9 +130,15 @@ artifacts from the same committed dataset, so the website builds anywhere.
 `guide/src/generated/stats.json → provenance.authoritative` records which kind
 of build you are looking at, and the site footer says so.
 
+**Generated or authored.** Every figure, table, statistic and the
+`head(trials)`, seed and session-info transcripts are generated. A few
+illustrations are authored by hand because they show a tool rather than
+derive from data: the git and renv terminal sessions, the triage
+error messages, the citation-style variants, and the figure-renumbering demo.
+
 ## License
 
 - **Code** (`thesis-template/`, `guide/`, workflows, tooling): [MIT](LICENSE).
-- **Guide text** (`guide/src/content/`, `guide/guide-source.md`):
+- **Guide text** (`guide/src/content/`):
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reuse it,
   translate it, teach with it; just attribute back to this repository.

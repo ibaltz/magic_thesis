@@ -1,0 +1,55 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import ModelReportDemo from '../components/ModelReportDemo.astro';
+
+<Chapter id="why" num="01" kicker="// chapter 01" title="Why bother using this guide? The value and efficiency of making your thesis reproducible!">
+
+Imagine it is three weeks before submission. Your supervisor reads the results chapter and asks you to leave out two plots that were flooded in a storm, and to update everything accordingly. In the usual way of working, that means re-running the analysis, re-exporting every figure, pasting them back into Word, retyping the tables, and then searching the whole thesis for every sentence that quotes a mean, an F value or a p-value, so you can correct each one by hand. It takes days, and it is very easy to miss one. Examiners have a talent for finding the one you missed.
+
+With the approach in this guide, the same request takes a few minutes. Your statistics, figures and tables are never typed into the document. They are produced by code every time the thesis is built, from the same raw data. So you change one line of code, click **Render**, and the whole thesis is rebuilt with every number, figure and table updated together and consistent with the data.
+
+You do not have to take that on trust. The demo below is a real results section, produced from one dataset by exactly the files you will download in Chapter 3. Pick a different version of the data and watch what happens to the paragraph, the figure and the table:
+
+<ModelReportDemo id="ch1" figure={true} table={true} exercise={{ href: '#ex1', label: 'Try it on your own thesis: Exercise 1' }} />
+
+That alone usually convinces people. There are three further reasons it is worth the effort:
+
+- **Your future self is your most important collaborator.** Months can pass between "I finished the analysis for chapter 3" and "a reviewer wants a robustness check on chapter 3". By then you will not remember exactly what you did. A project that rebuilds itself remembers for you.
+- **Mistakes become easy to fix.** When a number is pasted into the text, any error in it is frozen there. When the number is computed each time, fixing the code or the data fixes every place it appears.
+- **The skills last.** The same way of working produces articles, reports and slides. Employers in data-heavy fields increasingly expect it, and a thesis, with its built-in deadline, is an excellent place to learn it.
+
+<h3>The tools, and what each one does</h3>
+
+<div class="pipeline">
+  <div class="pipeline__card">
+    <div class="pipeline__step">01 · analyse</div>
+    <div class="pipeline__name">R</div>
+    <div class="pipeline__desc">Runs your analysis and draws your figures.</div>
+  </div>
+  <div aria-hidden="true" class="pipeline__arrow">→</div>
+  <div class="pipeline__card">
+    <div class="pipeline__step">02 · build</div>
+    <div class="pipeline__name">Quarto</div>
+    <div class="pipeline__desc">Turns your text and code into a finished Word, PDF or web thesis.</div>
+  </div>
+  <div aria-hidden="true" class="pipeline__arrow">→</div>
+  <div class="pipeline__card">
+    <div class="pipeline__step">03 · cite</div>
+    <div class="pipeline__name">Zotero</div>
+    <div class="pipeline__desc">Formats your citations and bibliography for you.</div>
+  </div>
+  <div aria-hidden="true" class="pipeline__arrow">→</div>
+  <div class="pipeline__card">
+    <div class="pipeline__step">04 · protect (optional)</div>
+    <div class="pipeline__name">Git</div>
+    <div class="pipeline__desc">Keeps a history of every version, with a private copy online.</div>
+  </div>
+</div>
+
+What ties them together is a simple idea: your thesis is written in plain-text files in which your sentences and your code sit side by side. The document you hand in is *generated* from those files. Nothing is pasted in, so nothing can fall out of date.
+
+<h3>What reproducible does <em>not</em> mean</h3>
+
+It does not mean you have to publish your data, become fluent with the command line, or automate everything from the first day. This guide lets you start small. The goal is modest and practical: **someone with your project folder can rebuild your thesis exactly, with one click.** That someone is usually you, eleven months from now, under some pressure. Everything beyond that is a bonus.
+
+</Chapter>

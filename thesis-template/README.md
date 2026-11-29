@@ -1,88 +1,98 @@
-# The Magic Thesis template
+# Your Magic Thesis starter
 
-A complete, working Quarto book: raw data, a numbered analysis pipeline,
-chapters whose numbers come from that pipeline, a bibliography and a
-session-info appendix. Copy this folder, rename it after your project, replace
-the data, and start writing.
+This folder is a complete, working thesis. It has raw data, a short analysis
+in R, chapters whose numbers come from that analysis, a bibliography and an
+appendix that records the software used. It builds as it is, so you can see
+it work before you change anything, and then make it yours one piece at a
+time.
 
-## Rebuild everything
+The full guide, with screenshots and explanations of every part, is at
+<https://ibaltz.github.io/magic_thesis/>.
 
-```bash
-Rscript run-all.R          # clean → fit models → export artifacts
-quarto render              # build the thesis (HTML + DOCX)
+## Getting started
+
+You need R (4.3 or newer), RStudio and Quarto installed. The guide's
+installation chapter walks through each one.
+
+1. **Open the project.** Double-click `thesis.Rproj`. RStudio opens with this
+   folder as its working folder. From now on, always open your thesis this
+   way.
+2. **Install what the thesis needs.** In RStudio, open `setup.R` and click
+   **Source** (top right of the editor pane). It installs any missing R
+   packages and finishes with a short checklist. Everything should show ✓.
+3. **Build the thesis.** Open `chapters/03-results.qmd` and click **Render**.
+   The analysis runs first, automatically, and the finished chapter appears in
+   RStudio's Viewer pane. To build the whole book at once, type
+   `quarto render --to html` in RStudio's **Terminal** tab (or `--to docx`
+   for Word; `--to pdf` needs TinyTeX, see the guide's installation chapter).
+
+If all three steps worked, your computer is fully set up. Anything that goes
+wrong from here on is caused by a change you made, which makes it much easier
+to find.
+
+## See it update itself
+
+Open `R/00-clean-data.R`. At the top you will find two switches:
+
+```r
+exclude_waterlogged <- FALSE  # TRUE drops the two storm-damaged plots
+fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen
 ```
 
-Requirements: R ≥ 4.3 and Quarto ≥ 1.4. The R packages are listed in
-`DEPENDENCIES`; `Rscript -e 'install.packages(readLines("DEPENDENCIES"))'`
-installs them.
+Change one of them to `TRUE`, save, and click Render again on
+`chapters/03-results.qmd`. The number of plots, the F statistic, its degrees
+of freedom, the p-value, R² and the figure all change together, because they
+are all computed from the same data each time you render. Render updates the
+chapter you are looking at; to update every chapter, type
+`quarto render --to html` in the Terminal. Nothing was copied, so nothing can be left behind.
+The guide's practice chapter has more exercises like this one.
 
-## Layout
+## What is in this folder
 
 ```
-├── _quarto.yml              # title, authors, chapter order, output formats
+├── thesis.Rproj             # double-click to open the project
+├── setup.R                  # installs what the thesis needs, once
+├── _quarto.yml              # title, author, chapter order, output formats
 ├── index.qmd                # preface
 ├── chapters/
 │   ├── 01-introduction.qmd
 │   ├── 02-methods.qmd
-│   ├── 03-results.qmd       # figures and tables, computed at render time
+│   ├── 03-results.qmd       # figures, tables and statistics, computed when you render
 │   ├── 04-discussion.qmd
 │   ├── references.qmd
-│   └── A1-session-info.qmd
+│   └── A1-session-info.qmd  # which software produced this document
 ├── R/
-│   ├── functions.R          # theme_thesis() and shared helpers
-│   ├── 00-clean-data.R      # raw → processed (validates, flags outliers)
-│   ├── 01-fit-models.R      # fits models, saves .rds
-│   └── 02-export-site-artifacts.R   # feeds the guide's website; delete it
+│   ├── functions.R          # the figure style and small helpers
+│   ├── 00-clean-data.R      # your choices, then raw data -> processed data
+│   └── 01-fit-models.R      # fits the model and saves it for the chapters
 ├── data/
-│   ├── raw/trials.csv       # canonical, committed, READ-ONLY
-│   └── processed/           # derived, rebuilt by run-all.R
-├── tools/mirror_placeholders.py     # provenance of trials.csv (see below)
-├── references.bib
-├── DEPENDENCIES
-└── run-all.R
+│   ├── raw/trials.csv       # the original data: read, never changed
+│   └── processed/           # made by the scripts, safe to delete
+├── references.bib           # your bibliography, exported from Zotero
+├── DEPENDENCIES             # the R packages this thesis needs
+└── run-all.R                # the analysis steps, in order
 ```
 
-`R/02-export-site-artifacts.R` exists only to supply this repository's website
-with example outputs; it writes into `../guide/src/generated/` (override with
-`SITE_GENERATED_DIR=/some/path`). Your thesis does not need it. Delete the
-file and drop its line from `run-all.R`.
+You never need to run `run-all.R` yourself: every chapter checks whether the
+analysis is out of date and runs it when needed.
 
-## About the bundled data
+## Making it yours
 
-`data/raw/trials.csv` is **simulated**, not measured: a winter wheat
-nitrogen-response trial with five N rates × 4 blocks × 12 plots per cell
-(n = 240), yields in t ha⁻¹ of grain at 85% dry matter. It was generated once
-by `tools/mirror_placeholders.py` (seed 42, a response rising to a plateau at
-150 kg ha⁻¹, calibrated so the sample mean is 8.3 t/ha) and is committed as
-canonical, read-only raw data. From there it is treated exactly as Rule 1
-requires: the pipeline only ever reads it.
+- Put your own data in `data/raw/` and adapt `R/00-clean-data.R` to read it.
+- Change the model in `R/01-fit-models.R`.
+- Write your chapters in `chapters/` and list them in `_quarto.yml`, where you
+  also set your title and name.
+- Replace `references.bib` with the file Zotero exports for you.
+
+## About the example data
+
+`data/raw/trials.csv` is **simulated**, not measured. It is a winter wheat
+nitrogen trial with five nitrogen rates in four blocks, 240 plots in all
+(about 12 plots per rate in each block), with grain yields in t/ha at 85% dry
+matter. The yields rise to a plateau at 150 kg/ha of nitrogen. Two plots
+(`P118` and `P203`) carry the note `waterlogged after storm` and have very
+low yields: they are what the `exclude_waterlogged` switch leaves out.
 
 The analysis is a randomised complete block ANOVA, `yield ~ block +
-factor(n_rate)`, so nitrogen rate carries 4 degrees of freedom (five levels)
-and blocks 3. The plateau is read off the treatment means rather than imposed
-by the model.
-
-Two plots (`P118`, `P203`) carry a `waterlogged after storm` note and
-anomalously low yields. They are what the guide's "exclude two outlier plots
-and rerun everything" demonstration excludes.
-
-Replace the CSV with your own and every figure, table and in-text number in
-the thesis follows.
-
-## For this repository only
-
-The website's example outputs come from here, which is what keeps the guide
-and the thesis in agreement. Two details matter if you are working on the
-repository rather than on a thesis:
-
-- **Generated** (overwritten on every build): figures, results tables,
-  `stats.json`, `head(trials)`, the seed-equality demonstration,
-  `session_info()`, and the raw-data excerpt.
-- **Authored** (hand-written in the guide's content, because they illustrate a
-  tool rather than derive from data): the git, renv and drill transcripts, the
-  triage error messages, and the citation-style variants.
-
-`tools/mirror_placeholders.py` produces stand-in artifacts with the same
-shapes and, thanks to the shared CSV, the same statistics, for machines
-without R. The R output overwrites them and is authoritative; check
-`provenance.authoritative` in `stats.json` to see which you have.
+factor(n_rate)`, so nitrogen rate has 4 degrees of freedom (five levels) and
+blocks have 3.

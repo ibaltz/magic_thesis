@@ -42,11 +42,12 @@ const {
     <nav class="nav" aria-label="Site">
       <span class="nav__brand"><span>~/</span>magic-thesis</span>
       <a class="nav__link" href="#contents">contents</a>
-      <a class="nav__link" href="#ch2">setup</a>
+      <a class="nav__link" href="#install">setup</a>
+      <a class="nav__link" href="#starter">starter</a>
       <a class="nav__link" href="#apx">templates</a>
       <a class="nav__link" href="#apx-d">checklist</a>
       <a class="nav__link" href="https://github.com/ibaltz/magic_thesis" target="_blank" rel="noopener">github ↗</a>
-      <a class="nav__cta" href="#ch1">start →</a>
+      <a class="nav__cta" href="#why">start →</a>
     </nav>
 
     <div class="wrap">
@@ -142,12 +143,41 @@ const {
         });
       });
 
-      // Outlier re-render demo
+      // Hands-on demos: if the browser restored a different choice on reload,
+      // show the panel that matches the checked option.
+      document.querySelectorAll<HTMLElement>('[data-demo]').forEach((demo) => {
+        const checked = demo.querySelector<HTMLInputElement>('[data-demo-state]:checked');
+        if (!checked || checked.value === demo.dataset.state) return;
+        demo.dataset.state = checked.value;
+        demo.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => {
+          el.hidden = el.dataset.when !== checked.value;
+        });
+      });
+
+      // Hands-on demos (DemoShell): show the chosen state's code and output,
+      // and briefly mark every number that differs from the state before.
       document.addEventListener('change', (e) => {
-        const t = e.target as HTMLInputElement;
-        if (!t?.matches?.('[data-outlier-toggle]')) return;
-        const demo = t.closest<HTMLElement>('[data-outlier]');
-        if (demo) demo.dataset.state = t.checked ? 'clean' : 'all';
+        const input = e.target as HTMLInputElement;
+        if (!input?.matches?.('[data-demo-state]')) return;
+        const demo = input.closest<HTMLElement>('[data-demo]');
+        if (!demo) return;
+        const prev = demo.dataset.state;
+        const next = input.value;
+        const before = new Map<string, string>();
+        demo.querySelectorAll<HTMLElement>(`[data-when="${prev}"] [data-k]`).forEach((el) => {
+          before.set(el.dataset.k!, el.textContent ?? '');
+        });
+        demo.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => {
+          el.hidden = el.dataset.when !== next;
+        });
+        demo.dataset.state = next;
+        demo.querySelectorAll<HTMLElement>(`[data-when="${next}"] [data-k]`).forEach((el) => {
+          el.classList.remove('is-changed');
+          if (before.has(el.dataset.k!) && before.get(el.dataset.k!) !== el.textContent) {
+            void el.offsetWidth; // restart the animation
+            el.classList.add('is-changed');
+          }
+        });
       });
     </script>
   </body>

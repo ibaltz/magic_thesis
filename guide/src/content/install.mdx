@@ -1,0 +1,75 @@
+import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Terminal from '../components/Terminal.astro';
+import Example from '../components/Example.astro';
+import OutPane from '../components/OutPane.astro';
+
+<Chapter id="install" num="02" kicker="// chapter 02" title="Installing the toolkit (one hour, once)">
+
+You will install four free programs. Each one has a single job: **R** does the analysis, **RStudio** is the window you work in, **Quarto** turns your text and code into a finished thesis, and **Zotero** keeps your references. They work on Windows, macOS and Linux, and you only install them once.
+
+Install them in the order below, because RStudio looks for R when it starts, and Quarto is easiest to check from inside RStudio. For each one there is a quick way to confirm it worked, so you never have to wonder.
+
+<Sub n="2.1">R</Sub>
+
+R is the language your analysis is written in. You will rarely open it on its own, but everything else depends on it.
+
+- **Windows:** go to [cran.r-project.org](https://cran.r-project.org), click **Download R for Windows**, then **base**, then the download link at the top of the page. Run the installer and accept every default.
+- **macOS:** on the same site, click **Download R for macOS**. Choose the installer that matches your Mac: the one marked **arm64** for Apple silicon (M1 and later), or **x86_64** for older Intel Macs. If you are unsure, open the Apple menu → *About This Mac* and look at the line that says *Chip* or *Processor*.
+- **Linux:** follow the instructions for your distribution on the same site.
+
+You need R 4.3 or newer. If you already have an older version, install the new one over it; your old files are not touched.
+
+<Sub n="2.2">RStudio</Sub>
+
+RStudio is where you will spend your time: it shows your files, your code, your text and the rendered thesis side by side. Download **RStudio Desktop** (the free version) from [posit.co](https://posit.co/download/rstudio-desktop/) and install it with the default settings.
+
+**How to tell it worked:** open RStudio. The pane at the bottom left, called the **Console**, starts with a line such as `R version 4.4.2`. That means RStudio found R. Positron and VS Code also work with everything in this guide, but the instructions assume RStudio because it needs the least setting up.
+
+<Sub n="2.3">Quarto</Sub>
+
+Quarto is the program that reads your chapters, runs the R code inside them and writes the finished thesis as a web page, a Word document or a PDF. RStudio already includes a copy, but installing it separately lets you use it from the terminal too, which the guide does now and then.
+
+Download the installer for your system from [quarto.org](https://quarto.org/docs/get-started/) and run it. Then check it from RStudio: click the **Terminal** tab next to the Console, type the first line below and press Enter.
+
+<Example>
+  <div slot="source">
+    <Terminal title="terminal" code={`quarto --version
+quarto install tinytex`} />
+  </div>
+  <OutPane slot="output" label="the terminal answers">
+    <div style="font-family: var(--font-mono); font-size: 13px; line-height: 2;">
+      <div><span style="color: var(--teal);">&#36;</span> quarto --version</div>
+      <div>1.6.43</div>
+      <div><span style="color: var(--teal);">&#36;</span> quarto install tinytex</div>
+      <div>[✓] Installing TinyTeX</div>
+      <div>[✓] Default repository: ctan</div>
+    </div>
+  </OutPane>
+</Example>
+
+**How to tell it worked:** a version number appears. Yours may be newer than the one shown, which is fine.
+
+The second line installs **TinyTeX**, a small typesetting system Quarto uses to make PDFs. It takes a few minutes and you never have to open it. If you only ever need Word and web versions of your thesis, you can skip it for now and come back to it later.
+
+<Sub n="2.4">Zotero and Better BibTeX</Sub>
+
+Zotero collects your references and Better BibTeX hands them to Quarto, so your citations and bibliography format themselves. There are three pieces:
+
+1. The **Zotero** desktop app, from [zotero.org](https://www.zotero.org/download/).
+2. The **Zotero Connector** for your web browser, offered on the same page. It adds a button that saves the paper you are looking at into Zotero with one click.
+3. The **Better BibTeX** plugin. Download the `.xpi` file from [retorque.re](https://retorque.re/zotero-better-bibtex/installation/). If you use Firefox, right-click the link and choose *Save Link As*, otherwise Firefox tries to install it into the browser instead of into Zotero. Then, in Zotero, open *Tools → Plugins*, click the gear icon, choose *Install Plugin From File* and select the file you saved.
+
+**How to tell it worked:** after restarting Zotero, *Better BibTeX* appears in the list under *Tools → Plugins*. [The Zotero chapter](#zotero) shows how to connect it to your thesis; you do not need to configure anything yet.
+
+<Sub n="2.5">If something goes wrong</Sub>
+
+Most installation problems have one of three causes, and all three are quick to fix:
+
+- **RStudio cannot find R.** Close RStudio, install R again with the default settings, and reopen RStudio. On Windows, choose *Tools → Global Options → General* and check that the R version shown is the one you installed.
+- **`quarto` is "not recognized" in the Terminal.** The Terminal was opened before Quarto was installed. Close RStudio completely, open it again, and try once more.
+- **An installer is blocked.** On a university computer you may not be allowed to install software. Ask your IT service; all four programs are widely used and usually approved on request.
+
+That is everything. The next chapter gives you a complete thesis to open with these tools, and rendering it is the real test that your setup works.
+
+</Chapter>

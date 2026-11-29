@@ -3,12 +3,18 @@
 ```{r}
 #| label: setup
 #| include: false
+if (!requireNamespace("here", quietly = TRUE)) {
+  stop("Some packages are missing (here). Open setup.R and click Source.", call. = FALSE)
+}
+source(here::here("R", "functions.R"))
+ensure_pipeline(here::here())
 library(here)
-source(here("R", "functions.R"))
-trials <- load_trials()
-clean <- trials[!trials$is_outlier, ]
-fit_all <- readRDS(here("data", "processed", "fit_all.rds"))
-fit_clean <- readRDS(here("data", "processed", "fit_clean.rds"))
+# A sensitivity analysis: always all plots against waterlogged plots
+# excluded, fitted from the raw data whatever the switches say.
+raw <- read.csv(here("data", "raw", "trials.csv"))
+n_waterlogged <- sum(prepare_trials(raw)$is_outlier)
+fit_all <- fit_rcbd(as_design(prepare_trials(raw)))
+fit_clean <- fit_rcbd(as_design(prepare_trials(raw, exclude_waterlogged = TRUE)))
 ```
 
 The plateau at 150 kg ha^-1^ locates the point beyond which nitrogen ceases
@@ -20,15 +26,17 @@ negligible variation
 (@sec-model), as expected on a uniform site; they are retained in the model
 because they are part of the design, not because they proved useful.
 
-Excluding the `{r} sum(trials$is_outlier)` waterlogged plots raises the
+Excluding the `{r} n_waterlogged` waterlogged plots raises the
 variance explained from
 `{r} round(summary(fit_all)$r.squared * 100)`% to
 `{r} round(summary(fit_clean)$r.squared * 100)`% and leaves the ranking of
 the treatment means unchanged, which is the pattern expected when outliers
 add noise rather than signal.
 
-Because every number in this chapter is computed at render time, the
-sensitivity analysis above *is* the manuscript: flipping the outlier filter
-in `R/01-fit-models.R` and re-rendering regenerates every statistic, figure
-and table consistently. That property — not any individual result — is what
-this demo exists to demonstrate.
+Because every number in this thesis is computed at render time, changing a
+switch at the top of `R/00-clean-data.R` and rendering again regenerates
+every statistic, figure and table in the Methods and Results consistently.
+The comparison above deliberately stays fixed, because it is a sensitivity
+analysis: it always sets all plots against the plots without the waterlogged
+ones. That property, not any individual result, is what this demo exists to
+demonstrate.

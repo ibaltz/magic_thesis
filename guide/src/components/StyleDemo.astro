@@ -1,0 +1,39 @@
+---
+/** One line in R/functions.R sets the accent colour of every figure. Both
+ *  figures are drawn by the pipeline (fig-yield.svg, fig-yield-accent.svg).
+ */
+import figTeal from '../generated/figures/fig-yield.svg?raw';
+import figRust from '../generated/figures/fig-yield-accent.svg?raw';
+import DemoShell from './DemoShell.astro';
+import PaperPage from './PaperPage.astro';
+import FigureOut from './FigureOut.astro';
+
+interface Props {
+  id?: string;
+  exercise?: { href: string; label: string };
+}
+const { id = 'style', exercise } = Astro.props;
+
+const comment = '# The accent colour of every figure in the thesis.';
+const states = [
+  { id: 'teal', label: 'teal', code: `${comment}\nACCENT <- "#0f766e"`, svg: figTeal },
+  { id: 'rust', label: 'burnt orange', code: `${comment}\nACCENT <- "#9a3412"`, svg: figRust },
+];
+---
+
+<DemoShell
+  id={id}
+  title="restyle every figure with one line"
+  file="R/functions.R"
+  states={states.map(({ id, label, code }) => ({ id, label, code }))}
+  outputLabel="quarto render → Figure 3.1"
+  exercise={exercise}
+>
+  {states.map(({ id, svg }) => (
+    <div data-when={id} hidden={id !== 'teal'}>
+      <PaperPage inPane={true}>
+        <FigureOut svg={svg} label="Figure 3.1" caption="Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals." />
+      </PaperPage>
+    </div>
+  ))}
+</DemoShell>

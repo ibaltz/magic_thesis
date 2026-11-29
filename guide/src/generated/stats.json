@@ -1,12 +1,12 @@
 {
   "_note": "Authoritative artifact written by R/02-export-site-artifacts.R.",
   "provenance": {
-    "source": "R pipeline (run-all.R)",
+    "source": "R pipeline (R/02-export-site-artifacts.R)",
     "authoritative": true,
     "dataset": "data/raw/trials.csv",
     "seed": 42,
     "model": "yield ~ block + factor(n_rate)",
-    "r_version": "4.6.1"
+    "r_version": "4.6.2"
   },
   "all": {
     "n": 240,
@@ -20,8 +20,14 @@
     "p_value": "<0.001",
     "f_block": 0.37,
     "p_block": "0.774",
+    "f_stat_2dp": 98.98,
+    "partial_eta2": 0.63,
     "r2": 0.631,
+    "adj_r2": 0.62,
     "rmse": 0.88,
+    "mean_yield_kg": 8303,
+    "rate_min": 0,
+    "rate_max": 200,
     "treatment_means": {
       "0": 6.48,
       "50": 7.56,
@@ -42,8 +48,14 @@
     "p_value": "<0.001",
     "f_block": 0.04,
     "p_block": "0.988",
+    "f_stat_2dp": 248.87,
+    "partial_eta2": 0.81,
     "r2": 0.812,
+    "adj_r2": 0.807,
     "rmse": 0.58,
+    "mean_yield_kg": 8355,
+    "rate_min": 0,
+    "rate_max": 200,
     "treatment_means": {
       "0": 6.48,
       "50": 7.56,
@@ -52,6 +64,34 @@
       "200": 9.57
     },
     "n_excluded": 2
+  },
+  "fertilised": {
+    "n": 192,
+    "mean_yield": 8.8,
+    "mean_yield_2dp": 8.76,
+    "sd_yield": 1.23,
+    "df_block": 3,
+    "df_treatment": 3,
+    "df_resid": 185,
+    "f_stat": 41.2,
+    "p_value": "<0.001",
+    "f_block": 0.23,
+    "p_block": "0.878",
+    "f_stat_2dp": 41.22,
+    "partial_eta2": 0.4,
+    "r2": 0.402,
+    "adj_r2": 0.383,
+    "rmse": 0.95,
+    "mean_yield_kg": 8759,
+    "rate_min": 50,
+    "rate_max": 200,
+    "treatment_means": {
+      "50": 7.56,
+      "100": 8.61,
+      "150": 9.6,
+      "200": 9.26
+    },
+    "n_excluded": 48
   },
   "n_rates": [0, 50, 100, 150, 200]
 }
