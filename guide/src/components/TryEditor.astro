@@ -13,14 +13,18 @@ interface Props {
   code: string;
   initial?: string;
 }
+import { numberFigures } from '../lib/practice';
 const { id, kind, file, code, initial = '' } = Astro.props;
 const rows = code.split('\n').length + 1;
+// Exercise 4's Viewer is also rendered at build time, so it shows without
+// JavaScript and does not jump when the page loads.
+const numbered = kind === 'figures' ? numberFigures(code) : null;
 ---
 
 <div class="try" data-try={kind} data-try-state={initial} id={`try-${id}`}>
   <div class="try__head">
     <span class="try__label">try it here first</span>
-    <span class="try__hint">Edit the code, then click <strong>Render</strong> (or press Ctrl+Enter).</span>
+    <span class="try__hint">Edit the code, then click <strong>Render</strong> (or press Ctrl+Enter, Cmd+Enter on a Mac).</span>
   </div>
   <div class="try__stage">
     <div class="try__src">
@@ -49,10 +53,26 @@ const rows = code.split('\n').length + 1;
     <div class="try__out">
       <div class="outpane">
         <div class="outpane__bar">Viewer</div>
-        <div class="outpane__body" aria-live="polite">
+        <div class="outpane__body">
+          <p class="visually-hidden" aria-live="polite" data-try-status></p>
+          <noscript><p class="try__msg">Rendering your edits needs JavaScript; this shows the output of the original code.</p></noscript>
           <div class="try__msg" data-try-msg hidden></div>
           <slot />
-          {kind === 'figures' && <div data-try-figures></div>}
+          {numbered && (
+            <div data-try-figures>
+              <div class="paper paper--in-pane">
+                <div class="paper__meta">List of Figures</div>
+                {numbered.figures.map((f) => <p class="lof">{f.n}&ensp;{f.cap || f.label}</p>)}
+              </div>
+              <div class="paper paper--in-pane">
+                <div class="paper__meta">3 · Results</div>
+                {numbered.text.map((t) => <p>{t}</p>)}
+                {numbered.figures.map((f) => (
+                  <p class="figcap-only"><span class="figlabel">{f.cap ? `Figure ${f.n}:` : `Figure ${f.n}`}</span>{f.cap ? ` ${f.cap}` : ''}</p>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -60,18 +80,28 @@ const rows = code.split('\n').length + 1;
 </div>
 
 <script>
-  import { matchSwitches, matchFormat, matchAccent, numberFigures } from '../lib/practice';
+  import { matchSwitches, matchFormat, matchAccent, numberFigures, rError } from '../lib/practice';
 
   const UNSUPPORTED = "This page can only render the edits from this exercise. Try this one in RStudio, where any edit works.";
   const TWO_COLOURS = 'This page has the figure in two colours built in: teal (#0f766e) and burnt orange (#9a3412). In RStudio any colour works.';
 
+  // One short status line for screen readers, rather than re-reading the whole
+  // Viewer. Silent on page load; spoken after each Render.
+  function announce(box: HTMLElement, text: string) {
+    if (box.dataset.tryQuiet) return;
+    const status = box.querySelector<HTMLElement>('[data-try-status]')!;
+    status.textContent = '';
+    window.setTimeout(() => (status.textContent = text), 50);
+  }
+
   function showMessage(box: HTMLElement, text: string, kind: 'error' | 'note') {
     const msg = box.querySelector<HTMLElement>('[data-try-msg]')!;
     msg.replaceChildren();
+    announce(box, kind === 'error' ? `Render failed. ${text}` : text);
     if (kind === 'error') {
       const pre = document.createElement('pre');
       pre.className = 'try__err';
-      pre.textContent = `Error: ${text}`;
+      pre.textContent = rError(text);
       const p = document.createElement('p');
       p.textContent = 'R stops at the first error, so nothing was rendered. R only understands TRUE and FALSE written in capitals (or T and F).';
       msg.append(pre, p);
@@ -91,6 +121,7 @@ const rows = code.split('\n').length + 1;
       before.set(el.dataset.k!, el.textContent ?? '');
     });
     box.querySelector<HTMLElement>('[data-try-msg]')!.hidden = true;
+    announce(box, 'Rendered. The Viewer shows the result of your edit.');
     box.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => (el.hidden = el.dataset.out !== state));
     box.dataset.tryState = state;
     box.querySelectorAll<HTMLElement>('.is-changed').forEach((el) => el.classList.remove('is-changed'));
@@ -132,12 +163,14 @@ const rows = code.split('\n').length + 1;
       p.className = 'figcap-only';
       const b = document.createElement('span');
       b.className = 'figlabel';
-      b.textContent = `Figure ${f.n}:`;
-      p.append(b, ` ${f.cap}`);
+      b.textContent = f.cap ? `Figure ${f.n}:` : `Figure ${f.n}`;
+      p.append(b);
+      if (f.cap) p.append(` ${f.cap}`);
       body.append(p);
     });
     out.replaceChildren(lof, body);
     box.querySelector<HTMLElement>('[data-try-msg]')!.hidden = true;
+    announce(box, `Rendered. ${figures.length} figure${figures.length === 1 ? '' : 's'}, numbered in order.`);
   }
 
   function render(box: HTMLElement) {
@@ -161,7 +194,9 @@ const rows = code.split('\n').length + 1;
   document.querySelectorAll<HTMLElement>('[data-try]').forEach((box) => {
     const area = box.querySelector<HTMLTextAreaElement>('[data-try-code]')!;
     // A browser may restore an edited textarea on reload; render whatever is there.
+    box.dataset.tryQuiet = '1';
     render(box);
+    delete box.dataset.tryQuiet;
     box.querySelector('[data-try-render]')!.addEventListener('click', () => render(box));
     box.querySelector('[data-try-reset]')!.addEventListener('click', () => {
       area.value = area.dataset.original ?? '';
@@ -173,7 +208,7 @@ const rows = code.split('\n').length + 1;
         e.preventDefault();
         render(box);
       } else if (e.key === 'Escape') {
-        area.blur();
+        box.querySelector<HTMLElement>('[data-try-render]')!.focus();
       }
     });
   });

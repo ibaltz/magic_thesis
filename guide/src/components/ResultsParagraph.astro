@@ -1,6 +1,6 @@
 ---
-/** The thesis's results paragraphs for one data state, worded exactly as
- *  chapters/03-results.qmd words them. Every number comes from the state's
+/** The thesis's results paragraphs for one data state, following the wording
+ *  of chapters/03-results.qmd. Every number comes from the state's
  *  entry in stats.json. Changeable numbers carry data-k so the demos and
  *  editors can highlight what moved.
  */
@@ -47,7 +47,8 @@ const above = means.filter((x) => x.rate > peak.rate);
   partial&nbsp;η²&nbsp;=&nbsp;<span class="inline-stat" data-k="eta">{fixed(s.partial_eta2, 2)}</span>,
   while blocks accounted for negligible variation,
   <span class="inline-stat" data-k="fb">F({s.df_block},&nbsp;{s.df_resid})&nbsp;=&nbsp;{fixed(s.f_block, 2)}</span>,
-  <span class="inline-stat" data-k="pb">{pText(s.p_block)}</span>.
+  <span class="inline-stat" data-k="pb">{pText(s.p_block)}</span>
+  (Table&nbsp;3.1).
   The model explained
   <span class="inline-stat" data-k="r2pct">{fixed(s.r2 * 100, 1)}%</span> of the variance in yield
   (R²&nbsp;=&nbsp;<span class="inline-stat" data-k="r2">{fixed(s.r2, 3)}</span>, adjusted
@@ -59,4 +60,6 @@ const above = means.filter((x) => x.rate > peak.rate);
   {above.length > 0
     ? <Fragment>{' '}and did not increase further at {above.map((x) => x.rate).join(' and ')}&nbsp;kg/ha (<span class="inline-stat" data-k="above">{above.map((x) => fixed(x.y, 2)).join(' and ')}&nbsp;t/ha</span>).</Fragment>
     : <Fragment>{' '}and was highest at the top rate.</Fragment>}
+  This is the saturating response expected of a nitrogen-limited production
+  level (Keulen and Wolf 1986) (Figure&nbsp;3.1).
 </p>
