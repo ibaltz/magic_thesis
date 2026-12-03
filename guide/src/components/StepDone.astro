@@ -1,0 +1,10 @@
+---
+/** A single saved checkbox at the end of a step. Same storage as Checklist. */
+interface Props {
+  k: string; // e.g. "install-r"; the prefix is counted in the chapter menu
+  label: string;
+}
+const { k, label } = Astro.props;
+---
+
+<label class="stepdone"><input type="checkbox" data-k={k} autocomplete="off" /><span>{label}</span></label>

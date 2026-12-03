@@ -2,6 +2,8 @@
 /** One line in R/functions.R sets the accent colour of every figure. Both
  *  figures are drawn by the pipeline (fig-yield.svg, fig-yield-accent.svg).
  */
+import stats from '../generated/stats.json';
+import { figureAlt } from '../lib/figures';
 import figTeal from '../generated/figures/fig-yield.svg?raw';
 import figRust from '../generated/figures/fig-yield-accent.svg?raw';
 import DemoShell from './DemoShell.astro';
@@ -29,10 +31,10 @@ const states = [
   outputLabel="quarto render → Figure 3.1"
   exercise={exercise}
 >
-  {states.map(({ id, svg }) => (
+  {states.map(({ id, label, svg }) => (
     <div data-when={id} hidden={id !== 'teal'}>
       <PaperPage inPane={true}>
-        <FigureOut svg={svg} label="Figure 3.1" caption="Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals." />
+        <FigureOut svg={svg} alt={`${figureAlt(stats.all)} Drawn in ${label}.`} label="Figure 3.1" caption="Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals." />
       </PaperPage>
     </div>
   ))}

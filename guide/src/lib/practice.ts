@@ -56,35 +56,61 @@ export function rError(message: string): string {
   return `Error:\n! while running R/00-clean-data.R: ${message}`;
 }
 
+type FormatState = 't' | '2dp' | 'kg';
+
+/** Different ways of typing the same R, reduced to one. */
+function canonical(expr: string): string {
+  let e = expr.replace(/\s+/g, '');
+  e = e.replace(/trials\[\[(["'])yield\1\]\]/g, 'trials$yield');
+  e = e.replace(/,na\.rm=(?:TRUE|T)(?=\))/g, '').replace(/digits=/g, '').replace(/\b1e3\b/gi, '1000');
+  // The pipe binds tighter than *, so only a call or a bracketed expression
+  // can stand before it.
+  const piped = e.match(/^(?:(mean\([^()]*\))|\(([^()]*(?:\([^()]*\)[^()]*)?)\))\|>round\((\d*)\)$/);
+  if (piped) e = `round(${piped[1] ?? piped[2]}${piped[3] ? `,${piped[3]}` : ''})`;
+  return e
+    .replace('1000*mean(trials$yield)', () => 'mean(trials$yield)*1000')
+    .replace('mean(trials$yield*1000)', () => 'mean(trials$yield)*1000')
+    .replace('mean(1000*trials$yield)', () => 'mean(trials$yield)*1000')
+    .replace(/,0\)$/, ')');
+}
+
 /** Exercise 2: the inline expression that reports mean yield, and its unit
  *  (echoed exactly as typed, even on the next line). */
-export function matchFormat(
-  code: string
-): { state: 't' | '2dp' | 'kg'; unit: string } | { unsupported: true } {
+export function matchFormat(code: string): { state: FormatState; unit: string } | { unsupported: true } {
   const m = code.match(/`\{r\}\s*([^`]+?)\s*`\s*(\S*)/);
   if (!m) return UNSUPPORTED;
-  const expr = m[1].replace(/\s+/g, '');
-  const states: Record<string, 't' | '2dp' | 'kg'> = {
-    'round(mean(trials$yield),1)': 't',
-    'round(mean(trials$yield),2)': '2dp',
-    'round(mean(trials$yield)*1000)': 'kg',
-    'round(1000*mean(trials$yield))': 'kg',
-  };
-  const state = states[expr];
+  const states = new Map<string, FormatState>([
+    ['round(mean(trials$yield),1)', 't'],
+    ['round(mean(trials$yield),2)', '2dp'],
+    ['round(mean(trials$yield)*1000)', 'kg'],
+  ]);
+  const state = states.get(canonical(m[1]));
   return state ? { state, unit: m[2] } : UNSUPPORTED;
 }
 
+/** R prints whatever unit was typed, right or wrong. Say so when the number
+ *  and the unit disagree. */
+export function unitNote(state: FormatState, unit: string): string {
+  const u = unit.replace(/[.,;:)]+$/, '');
+  if (state === 'kg' && u === 't/ha')
+    return 'Almost. R now multiplies the number by 1000, but the sentence still says t/ha. Change the unit to kg/ha too.';
+  if (state !== 'kg' && u === 'kg/ha')
+    return 'Almost. The sentence says kg/ha, but the number is still in tonnes. Multiply the mean by 1000 inside the code too.';
+  return '';
+}
+
 /** Exercise 3: the accent colour in R/functions.R. Comments are ignored and,
- *  as in R, the last assignment wins. */
-export function matchAccent(code: string): Result {
+ *  as in R, the last assignment wins. Any six-digit hex code is accepted;
+ *  colour names are not, because R's and the browser's differ. */
+export function matchAccent(code: string): { state: string; hex: string } | { unsupported: true } {
   let hex = '';
   for (const line of codeLines(code)) {
-    const m = line.match(/^ACCENT\s*(?:<-|=)\s*["']#([0-9a-fA-F]{6})["']$/);
-    if (m) hex = m[1].toLowerCase();
+    if (!/^ACCENT\s*(?:<-|=)/.test(line)) continue;
+    const m = line.match(/^ACCENT\s*(?:<-|=)\s*(["'])(#[0-9a-fA-F]{6})\1$/);
+    hex = m ? m[2].toLowerCase() : '';
   }
-  if (hex === '0f766e') return { state: 'teal' };
-  if (hex === '9a3412') return { state: 'rust' };
-  return UNSUPPORTED;
+  if (!hex) return UNSUPPORTED;
+  return { state: hex === '#0f766e' ? 'teal' : hex === '#9a3412' ? 'rust' : 'custom', hex };
 }
 
 export interface NumberedFigure {

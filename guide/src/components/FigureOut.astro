@@ -1,16 +1,19 @@
 ---
 /** A generated figure (raw SVG injected inline so it inherits the page's
  *  webfonts) with its numbered caption, as it appears in the rendered thesis. */
+import { labelSvg } from '../lib/figures';
 interface Props {
   svg: string;
+  alt: string; // text alternative; build it from stats.json with figureAlt()
   label?: string; // e.g. "Figure 3.2"
   caption?: string;
+  id?: string; // when a cross-reference on the page points here
 }
-const { svg, label, caption } = Astro.props;
+const { svg, alt, label, caption, id } = Astro.props;
 ---
 
-<figure class="paperfig">
-  <Fragment set:html={svg} />
+<figure class="paperfig" id={id}>
+  <Fragment set:html={labelSvg(svg, alt)} />
   {caption && (
     <figcaption>
       {label && <span class="figlabel">{label}: </span>}{caption}
@@ -22,5 +25,8 @@ const { svg, label, caption } = Astro.props;
   .paperfig :global(svg) {
     max-width: 100%;
     height: auto;
+  }
+  .paperfig :global(svg text) {
+    user-select: none;
   }
 </style>

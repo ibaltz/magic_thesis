@@ -1,5 +1,8 @@
 import Chapter from '../components/Chapter.astro';
 import Sub from '../components/Sub.astro';
+import Os from '../components/Os.astro';
+import OsSwitch from '../components/OsSwitch.astro';
+import StepDone from '../components/StepDone.astro';
 import Terminal from '../components/Terminal.astro';
 import Example from '../components/Example.astro';
 import OutPane from '../components/OutPane.astro';
@@ -8,25 +11,61 @@ import OutPane from '../components/OutPane.astro';
 
 You will install four free programs. Each one has a single job: **R** does the analysis, **RStudio** is the window you work in, **Quarto** turns your text and code into a finished thesis, and **Zotero** keeps your references. They work on Windows, macOS and Linux, and you only install them once.
 
-Install them in the order below, because RStudio looks for R when it starts, and Quarto is easiest to check from inside RStudio. For each one there is a quick way to confirm it worked, so you never have to wonder.
+Install them in the order below, because RStudio looks for R when it starts, and Quarto is easiest to check from inside RStudio. For each one there is a quick way to confirm it worked, so you never have to wonder, and a box to tick, so you can close everything and pick up where you left off. The ticks are saved in this browser only.
 
-<Sub n="2.1">R</Sub>
+<OsSwitch name="install" bar={true} />
+
+<Os for="windows">
+
+**Download sizes:** a little under 1 GB in total: RStudio about 360 MB, TinyTeX (optional) about 165 MB, Quarto about 135 MB, Zotero about 105 MB, R about 90 MB and Better BibTeX about 30 MB.
+
+</Os>
+<Os for="macos">
+
+**Download sizes:** about 1.5 GB in total: RStudio about 800 MB, Quarto about 225 MB, TinyTeX (optional) about 200 MB, Zotero about 185 MB, R about 100 MB and Better BibTeX about 30 MB.
+
+</Os>
+<Os for="linux">
+
+**Download sizes:** Quarto about 135 MB, TinyTeX (optional) about 145 MB, Zotero about 115 MB and Better BibTeX about 30 MB. R and RStudio depend on your distribution.
+
+</Os>
+
+Every 100 MB takes about a minute and a half on a slow (10 Mbit/s) connection, so it is worth starting on good Wi-Fi. The sizes were checked in December 2026 and grow a little with each release.
+
+<Sub id="install-r" n="2.1">R</Sub>
 
 R is the language your analysis is written in. You will rarely open it on its own, but everything else depends on it.
 
-- **Windows:** go to [cran.r-project.org](https://cran.r-project.org), click **Download R for Windows**, then **base**, then the download link at the top of the page. Run the installer and accept every default.
-- **macOS:** on the same site, click **Download R for macOS**. Choose the installer that matches your Mac: the one marked **arm64** for Apple silicon (M1 and later), or **x86_64** for older Intel Macs. If you are unsure, open the Apple menu → *About This Mac* and look at the line that says *Chip* or *Processor*.
-- **Linux:** follow the instructions for your distribution on the same site.
+<Os for="windows">
+
+Go to [cran.r-project.org](https://cran.r-project.org), click **Download R for Windows**, then **base**, then the download link at the top of the page. Run the installer and accept every default.
+
+</Os>
+<Os for="macos">
+
+Go to [cran.r-project.org](https://cran.r-project.org) and click **Download R for macOS**. Choose the installer that matches your Mac: the one marked **arm64** for Apple silicon (M1 and later), or **x86_64** for older Intel Macs. If you are unsure, open the Apple menu → *About This Mac* and look at the line that says *Chip* or *Processor*.
+
+</Os>
+<Os for="linux">
+
+Go to [cran.r-project.org](https://cran.r-project.org), click **Download R for Linux** and follow the instructions for your distribution.
+
+</Os>
 
 You need R 4.3 or newer. If you already have an older version, install the new one over it; your old files are not touched.
 
-<Sub n="2.2">RStudio</Sub>
+<StepDone k="install-r" label="R is installed" />
+
+<Sub id="install-rstudio" n="2.2">RStudio</Sub>
 
 RStudio is where you will spend your time: it shows your files, your code, your text and the rendered thesis side by side. Download **RStudio Desktop** (the free version) from [posit.co](https://posit.co/download/rstudio-desktop/) and install it with the default settings.
 
 **How to tell it worked:** open RStudio. The pane at the bottom left, called the **Console**, starts with a line such as `R version 4.4.2`. That means RStudio found R. Positron and VS Code also work with everything in this guide, but the instructions assume RStudio because it needs the least setting up.
 
-<Sub n="2.3">Quarto</Sub>
+<StepDone k="install-rstudio" label="RStudio is installed, and its Console shows the R version" />
+
+<Sub id="install-quarto" n="2.3">Quarto</Sub>
 
 Quarto is the program that reads your chapters, runs the R code inside them and writes the finished thesis as a web page, a Word document or a PDF. RStudio already includes a copy, but installing it separately lets you use it from the terminal too, which the guide does now and then.
 
@@ -50,9 +89,11 @@ quarto install tinytex`} />
 
 **How to tell it worked:** a version number appears. Yours may be newer than the one shown, which is fine.
 
-The second line installs **TinyTeX**, a small typesetting system Quarto uses to make PDFs. It takes a few minutes and you never have to open it. If you only ever need Word and web versions of your thesis, you can skip it for now and come back to it later.
+The second line installs **TinyTeX**, a small typesetting system Quarto uses to make PDFs. It is another 150 to 200 MB, and it unpacks thousands of files, so the line *Installing TinyTeX* can sit there for several minutes without moving. That is normal: wait until the prompt comes back. You never have to open TinyTeX. If you only ever need Word and web versions of your thesis, you can skip it for now and come back to it later.
 
-<Sub n="2.4">Zotero and Better BibTeX</Sub>
+<StepDone k="install-quarto" label="Quarto is installed, and the Terminal shows its version" />
+
+<Sub id="install-zotero" n="2.4">Zotero and Better BibTeX</Sub>
 
 Zotero collects your references and Better BibTeX hands them to Quarto, so your citations and bibliography format themselves. There are three pieces:
 
@@ -62,11 +103,13 @@ Zotero collects your references and Better BibTeX hands them to Quarto, so your 
 
 **How to tell it worked:** after restarting Zotero, *Better BibTeX* appears in the list under *Tools → Plugins*. [The Zotero chapter](#zotero) shows how to connect it to your thesis; you do not need to configure anything yet.
 
-<Sub n="2.5">If something goes wrong</Sub>
+<StepDone k="install-zotero" label="Zotero, the Connector and Better BibTeX are installed" />
+
+<Sub id="install-help" n="2.5">If something goes wrong</Sub>
 
 Most installation problems have one of three causes, and all three are quick to fix:
 
-- **RStudio cannot find R.** Close RStudio, install R again with the default settings, and reopen RStudio. On Windows, choose *Tools → Global Options → General* and check that the R version shown is the one you installed.
+- **RStudio cannot find R.** Close RStudio, install R again with the default settings, and reopen RStudio. <span data-os-for="windows">On Windows, choose *Tools → Global Options → General* and check that the R version shown is the one you installed.</span>
 - **`quarto` is "not recognized" in the Terminal.** The Terminal was opened before Quarto was installed. Close RStudio completely, open it again, and try once more.
 - **An installer is blocked.** On a university computer you may not be allowed to install software. Ask your IT service; all four programs are widely used and usually approved on request.
 

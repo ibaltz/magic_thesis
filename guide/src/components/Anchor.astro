@@ -1,0 +1,11 @@
+---
+/** A link to the heading beside it. Clicking copies the full address
+ *  (script in Base.astro); without JavaScript it is an ordinary link. */
+interface Props {
+  id: string; // what the link points to
+  labelledby: string; // id of the heading it belongs to
+}
+const { id, labelledby } = Astro.props;
+---
+
+<a class="anchor" id={`link-${id}`} href={`#${id}`} data-anchor aria-label="Copy a link to" aria-labelledby={`link-${id} ${labelledby}`}>#</a>

@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import stats from '../generated/stats.json';
+import { chapters } from '../lib/chapters';
+import Toc from '../components/Toc.astro';
 
 import Why from '../content/why.mdx';
 import Install from '../content/install.mdx';
@@ -15,21 +17,6 @@ import Word from '../content/word.mdx';
 import Git from '../content/git.mdx';
 import Workflow from '../content/workflow.mdx';
 import Appendices from '../content/appendices.mdx';
-
-const contents = [
-  { href: '#why', num: '01', title: 'Why bother? The case for reproducibility' },
-  { href: '#install', num: '02', title: 'Installing the toolkit: one hour, once' },
-  { href: '#starter', num: '03', title: 'Get the starter thesis' },
-  { href: '#practice', num: '04', title: 'Try it on your own thesis' },
-  { href: '#structure', num: '05', title: 'One folder to rule them all' },
-  { href: '#quarto', num: '06', title: 'Quarto fundamentals' },
-  { href: '#book', num: '07', title: 'Your thesis as a Quarto book' },
-  { href: '#zotero', num: '08', title: 'Zotero: citations that manage themselves' },
-  { href: '#pipeline', num: '09', title: 'Managing the analysis pipeline' },
-  { href: '#word', num: '10', title: 'The supervisor problem: living with Word' },
-  { href: '#git', num: '11', title: 'Protect your work with Git (optional)' },
-  { href: '#workflow', num: '12', title: 'The daily workflow, assembled' },
-];
 
 const authoritative = stats.provenance?.authoritative;
 
@@ -83,8 +70,8 @@ const thesisUrl = base + 'thesis/';
       <span class="manifest__meta">tested: R ≥ 4.3 · quarto ≥ 1.4 · git ≥ 2.40 · zotero ≥ 7 · all free</span>
     </div>
     <div class="manifest__grid">
-      {contents.map((c) => (
-        <a href={c.href} class="manifest__item">
+      {chapters.map((c) => (
+        <a href={`#${c.id}`} class="manifest__item">
           <span class="manifest__num">{c.num}</span>{c.title}
         </a>
       ))}
@@ -102,6 +89,9 @@ const thesisUrl = base + 'thesis/';
     </p>
   </section>
 
+  <div class="book">
+  <Toc />
+  <div class="book__main">
   <Why />
   <Install />
   <Starter />
@@ -115,6 +105,8 @@ const thesisUrl = base + 'thesis/';
   <Git />
   <Workflow />
   <Appendices />
+  </div>
+  </div>
 
   <footer class="footer">
     <p class="footer__cmd">

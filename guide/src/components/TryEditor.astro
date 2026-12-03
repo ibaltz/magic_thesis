@@ -13,6 +13,7 @@ interface Props {
   code: string;
   initial?: string;
 }
+import Keys from './Keys.astro';
 import { numberFigures } from '../lib/practice';
 const { id, kind, file, code, initial = '' } = Astro.props;
 const rows = code.split('\n').length + 1;
@@ -23,8 +24,8 @@ const numbered = kind === 'figures' ? numberFigures(code) : null;
 
 <div class="try" data-try={kind} data-try-state={initial} id={`try-${id}`}>
   <div class="try__head">
-    <span class="try__label">try it here first</span>
-    <span class="try__hint">Edit the code, then click <strong>Render</strong> (or press Ctrl+Enter, Cmd+Enter on a Mac).</span>
+    <span class="try__label">no RStudio handy? make the edit here</span>
+    <span class="try__hint">Edit the code, then click <strong>Render</strong> (or press <Keys k="Enter" />).</span>
   </div>
   <div class="try__stage">
     <div class="try__src">
@@ -57,6 +58,7 @@ const numbered = kind === 'figures' ? numberFigures(code) : null;
           <p class="visually-hidden" aria-live="polite" data-try-status></p>
           <noscript><p class="try__msg">Rendering your edits needs JavaScript; this shows the output of the original code.</p></noscript>
           <div class="try__msg" data-try-msg hidden></div>
+          <p class="try__note" data-try-note hidden></p>
           <slot />
           {numbered && (
             <div data-try-figures>
@@ -80,10 +82,15 @@ const numbered = kind === 'figures' ? numberFigures(code) : null;
 </div>
 
 <script>
-  import { matchSwitches, matchFormat, matchAccent, numberFigures, rError } from '../lib/practice';
+  import { matchSwitches, matchFormat, unitNote, matchAccent, numberFigures, rError } from '../lib/practice';
+  import { recolour } from '../lib/figures';
+  import { markChanges, describeChanges } from '../lib/changes';
 
   const UNSUPPORTED = "This page can only render the edits from this exercise. Try this one in RStudio, where any edit works.";
-  const TWO_COLOURS = 'This page has the figure in two colours built in: teal (#0f766e) and burnt orange (#9a3412). In RStudio any colour works.';
+  const OTHER_FORMAT =
+    'This page knows the mean yield to one decimal, to two decimals, and as a whole number of kg/ha. It cannot run other R code. In RStudio any expression works.';
+  const HEX_ONLY =
+    'This page needs a six-digit colour code in quotes, such as "#9a3412". In RStudio, colour names such as "firebrick" work too.';
 
   // One short status line for screen readers, rather than re-reading the whole
   // Viewer. Silent on page load; spoken after each Render.
@@ -111,26 +118,40 @@ const numbered = kind === 'figures' ? numberFigures(code) : null;
       msg.append(p);
     }
     msg.hidden = false;
+    showNote(box, '');
     box.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => (el.hidden = true));
   }
 
-  function showState(box: HTMLElement, state: string) {
-    const prev = box.dataset.tryState;
-    const before = new Map<string, string>();
-    box.querySelectorAll<HTMLElement>(`[data-out="${prev}"] [data-k]`).forEach((el) => {
-      before.set(el.dataset.k!, el.textContent ?? '');
-    });
+  function showNote(box: HTMLElement, text: string) {
+    const note = box.querySelector<HTMLElement>('[data-try-note]')!;
+    note.textContent = text;
+    note.hidden = text === '';
+  }
+
+  // A result, with a note when the edit is valid but probably unfinished.
+  function showState(box: HTMLElement, state: string, note = '') {
+    const panel = (id?: string) => box.querySelector<HTMLElement>(`[data-out="${id}"]`);
+    const prev = panel(box.dataset.tryState);
+    const next = panel(state)!;
     box.querySelector<HTMLElement>('[data-try-msg]')!.hidden = true;
-    announce(box, 'Rendered. The Viewer shows the result of your edit.');
-    box.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => (el.hidden = el.dataset.out !== state));
+    showNote(box, note);
+    box.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => (el.hidden = el !== next));
     box.dataset.tryState = state;
-    box.querySelectorAll<HTMLElement>('.is-changed').forEach((el) => el.classList.remove('is-changed'));
-    box.querySelectorAll<HTMLElement>(`[data-out="${state}"] [data-k]`).forEach((el) => {
-      if (before.has(el.dataset.k!) && before.get(el.dataset.k!) !== el.textContent) {
-        void el.offsetWidth;
-        el.classList.add('is-changed');
-      }
-    });
+    const changed = describeChanges(markChanges(box, prev, next));
+    announce(box, `Rendered. ${note || changed || 'The Viewer shows the result of your edit.'}`);
+  }
+
+  // Exercise 3, any colour: the pipeline's own figure with its accent replaced.
+  function customFigure(box: HTMLElement, hex: string) {
+    box.querySelector('[data-out="custom"]')?.remove();
+    const teal = box.querySelector<HTMLElement>('[data-out="teal"]')!;
+    const panel = teal.cloneNode(true) as HTMLElement;
+    panel.dataset.out = 'custom';
+    panel.hidden = true;
+    const svg = panel.querySelector('svg')!;
+    svg.setAttribute('aria-label', svg.getAttribute('aria-label')!.replace('Drawn in teal.', `Drawn in ${hex}.`));
+    svg.innerHTML = recolour(svg.innerHTML, hex);
+    teal.after(panel);
   }
 
   function renderFigures(box: HTMLElement, code: string) {
@@ -179,15 +200,21 @@ const numbered = kind === 'figures' ? numberFigures(code) : null;
     if (kind === 'figures') return renderFigures(box, code);
     if (kind === 'format') {
       const r = matchFormat(code);
-      if ('unsupported' in r) return showMessage(box, UNSUPPORTED, 'note');
+      if ('unsupported' in r) return showMessage(box, OTHER_FORMAT, 'note');
       box.querySelectorAll<HTMLElement>(`[data-out="${r.state}"] [data-try-unit]`).forEach((el) => {
         el.textContent = r.unit;
       });
+      return showState(box, r.state, unitNote(r.state, r.unit));
+    }
+    if (kind === 'accent') {
+      const r = matchAccent(code);
+      if ('unsupported' in r) return showMessage(box, HEX_ONLY, 'note');
+      if (r.state === 'custom') customFigure(box, r.hex);
       return showState(box, r.state);
     }
-    const r = kind === 'switches' ? matchSwitches(code) : matchAccent(code);
+    const r = matchSwitches(code);
     if ('error' in r) return showMessage(box, r.error, 'error');
-    if ('unsupported' in r) return showMessage(box, kind === 'accent' ? TWO_COLOURS : UNSUPPORTED, 'note');
+    if ('unsupported' in r) return showMessage(box, UNSUPPORTED, 'note');
     showState(box, r.state);
   }
 

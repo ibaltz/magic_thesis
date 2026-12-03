@@ -9,21 +9,21 @@ import CslSwitcher from '../components/CslSwitcher.astro';
 
 Here is what you are aiming for. While writing, you type `@`, pick a paper from a list, and carry on. When the thesis is rendered, Quarto formats the citation and builds the bibliography in whatever style your university or journal requires. If the style changes later, you change one line. This chapter sets that up; it takes about fifteen minutes, once.
 
-<Sub n="8.1">Collect references into Zotero</Sub>
+<Sub id="zotero-collect" n="8.1">Collect references into Zotero</Sub>
 
 With the Zotero Connector installed in your browser, open a paper's page (on the journal's site, or in Google Scholar) and click the Zotero button. Zotero saves the full reference and usually the PDF too. Glance at what it saved: occasionally an author's name is garbled or the year is missing, and thirty seconds fixing it now saves a broken bibliography later. Keep your thesis references together in a **collection** (a folder in Zotero) named after your project.
 
-<Sub n="8.2">Configure Better BibTeX (once)</Sub>
+<Sub id="zotero-better-bibtex" n="8.2">Configure Better BibTeX (once)</Sub>
 
 Better BibTeX gives each reference a short, readable name, its *citation key*, and keeps a file of your references up to date for Quarto.
 
-1. Open Zotero's settings (*Edit → Settings* on Windows, *Zotero → Settings* on a Mac) and choose **Better BibTeX**.
+1. Open Zotero's settings (<span data-os-for="windows linux">*Edit → Settings*</span><span class="os__both">, or on a Mac </span><span data-os-for="macos">*Zotero → Settings*</span>) and choose **Better BibTeX**.
 2. Set the citation key formula to `auth.lower + year`. This gives keys like `vankeulen1986`: the first author's surname and the year.
 3. Right-click your thesis collection, choose *Export Collection*, pick the format **Better BibTeX**, tick **Keep updated**, and save the file as `references.bib` in your thesis folder, replacing the starter's example file.
 
 **"Keep updated" is what makes this effortless.** From now on, every reference you add to that collection appears in `references.bib` by itself. You never export again.
 
-<Sub n="8.3">Cite while writing</Sub>
+<Sub id="zotero-cite" n="8.3">Cite while writing</Sub>
 
 <Example>
   <div slot="source">
@@ -40,7 +40,7 @@ Multiple works agree [@vankeulen1986; @sylvesterbradley2009, p. 1944].`} />
 
 Square brackets, `[@key]`, give a citation in parentheses; a bare `@key` gives one in the sentence, like "Sylvester-Bradley (2009) reported…". Page numbers go inside the brackets. In RStudio's visual editor, typing `@` opens a list of your references to choose from, and *Insert → Citation* lets you search Zotero directly. You never write the bibliography yourself: the starter's `references.qmd` chapter is just a heading, and Quarto fills it with every work you cited, formatted, without duplicates and in order.
 
-<Sub n="8.4">Citation styles</Sub>
+<Sub id="zotero-styles" n="8.4">Citation styles</Sub>
 
 Citation styles come as small `.csl` files. Find the one you need in the [Zotero Style Repository](https://www.zotero.org/styles), which has over ten thousand, including APA, Vancouver and almost every journal. Save it in your thesis folder and name it in `_quarto.yml`. Switching your whole reference list to a different style is then a matter of changing that one line. Click through the styles below and watch the same two references change:
 

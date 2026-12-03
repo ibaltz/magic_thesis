@@ -1,5 +1,6 @@
 ---
 /** Chapter shell: ghost number, mono kicker, heading. */
+import Anchor from './Anchor.astro';
 interface Props {
   id: string;
   num?: string; // "01".."10"; omitted for appendices
@@ -29,6 +30,6 @@ const cls = {
 <section {id} class={cls}>
   {num && <span aria-hidden="true" class="chapter__ghost">{num}</span>}
   <span class:list={['chapter__kicker', { 'chapter__kicker--gold': gold }]}>{kicker}</span>
-  <h2 id={headingId} set:html={title} />
+  <div class="hd"><h2 id={headingId ?? `${id}-title`} set:html={title} /><Anchor id={headingId ?? id} labelledby={headingId ?? `${id}-title`} /></div>
   <slot />
 </section>

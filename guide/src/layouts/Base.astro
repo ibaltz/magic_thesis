@@ -26,6 +26,21 @@ const {
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
     />
+    <script is:inline>
+      // Before the first paint: the reader's operating system (saved, or a
+      // guess) and whether they hid the chapter sidebar.
+      (function () {
+        var root = document.documentElement, get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        var os = get('rtg-os');
+        if (!/^(windows|macos|linux)$/.test(os || '')) {
+          var ua = navigator.userAgent;
+          os = /Mac|iPhone|iPad/.test(ua) ? 'macos' : /Linux|X11|CrOS/.test(ua) && !/Android/.test(ua) ? 'linux' : 'windows';
+        }
+        root.dataset.os = os;
+        root.classList.add('js');
+        if (get('rtg-toc') === 'hidden') root.classList.add('toc-hidden');
+      })();
+    </script>
   </head>
   <body>
     <div class="progress" id="progress" aria-hidden="true"></div>
@@ -40,6 +55,11 @@ const {
     </div>
 
     <nav class="nav" aria-label="Site">
+      <button type="button" class="nav__toc" id="toc-button" aria-expanded="false" aria-controls="toc">
+        <span class="nav__tocicon" aria-hidden="true">≡</span>
+        <span class="visually-hidden">Chapter menu, now at: </span>
+        <span class="nav__toclabel" id="toc-current">Chapters</span>
+      </button>
       <span class="nav__brand"><span>~/</span>magic-thesis</span>
       <a class="nav__link" href="#contents">contents</a>
       <a class="nav__link" href="#install">setup</a>
@@ -56,7 +76,11 @@ const {
 
     <button type="button" class="backtotop" id="backtotop">↑ top</button>
 
+    <p class="visually-hidden" role="status" id="page-status"></p>
+
     <script>
+      import { markChanges, describeChanges } from '../lib/changes';
+
       // Reading progress + back-to-top
       const progress = document.getElementById('progress');
       const topBtn = document.getElementById('backtotop');
@@ -90,30 +114,38 @@ const {
         }, 1500);
       });
 
-      // Checklists: persist in localStorage (same key as the design prototype)
+      // Checkboxes (checklists, setup steps, exercises): persist in
+      // localStorage, same key as the design prototype.
       const KEY = 'rtg-checks';
       const load = (): Record<string, boolean> => {
         try {
-          return JSON.parse(localStorage.getItem(KEY) || '{}');
+          return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
         } catch {
           return {};
         }
       };
-      const refresh = (list: Element) => {
-        const boxes = list.querySelectorAll<HTMLInputElement>('input[data-k]');
-        const done = [...boxes].filter((b) => b.checked).length;
-        const count = list.querySelector('.checklist__count');
-        const fill = list.querySelector<HTMLElement>('.checklist__fill');
-        if (count) count.textContent = `[${done}/${boxes.length}]`;
-        if (fill) fill.style.width = `${Math.round((done / boxes.length) * 100)}%`;
+      const boxes = [...document.querySelectorAll<HTMLInputElement>('input[data-k]')];
+      const refreshChecks = () => {
+        document.querySelectorAll('.checklist').forEach((list) => {
+          const own = boxes.filter((b) => list.contains(b));
+          const done = own.filter((b) => b.checked).length;
+          const count = list.querySelector('.checklist__count');
+          const fill = list.querySelector<HTMLElement>('.checklist__fill');
+          if (count) count.textContent = `[${done}/${own.length}]`;
+          if (fill) fill.style.width = `${Math.round((done / own.length) * 100)}%`;
+        });
+        // how far along a chapter is, in the chapter menu
+        document.querySelectorAll<HTMLElement>('[data-progress]').forEach((el) => {
+          const own = boxes.filter((b) => b.dataset.k!.startsWith(el.dataset.progress!));
+          const done = own.filter((b) => b.checked).length;
+          el.textContent = done ? `${done}/${own.length}` : '';
+          if (done) el.setAttribute('aria-label', `${done} of ${own.length} done`);
+          else el.removeAttribute('aria-label');
+        });
       };
       const saved = load();
-      document.querySelectorAll('.checklist').forEach((list) => {
-        list.querySelectorAll<HTMLInputElement>('input[data-k]').forEach((b) => {
-          b.checked = !!saved[b.dataset.k!];
-        });
-        refresh(list);
-      });
+      boxes.forEach((b) => (b.checked = !!saved[b.dataset.k!]));
+      refreshChecks();
       document.addEventListener('change', (e) => {
         const box = e.target as HTMLInputElement;
         if (!box?.matches?.('input[data-k]')) return;
@@ -122,8 +154,45 @@ const {
         try {
           localStorage.setItem(KEY, JSON.stringify(state));
         } catch {}
-        const list = box.closest('.checklist');
-        if (list) refresh(list);
+        refreshChecks();
+      });
+
+      // Operating system: keep every switch in step, and remember the choice.
+      const osChoices = [...document.querySelectorAll<HTMLInputElement>('[data-os-choice]')];
+      const showOs = (os: string) => {
+        document.documentElement.dataset.os = os;
+        osChoices.forEach((c) => (c.checked = c.value === os));
+      };
+      showOs(document.documentElement.dataset.os || 'windows');
+      document.addEventListener('change', (e) => {
+        const choice = e.target as HTMLInputElement;
+        if (!choice?.matches?.('[data-os-choice]')) return;
+        // what the reader is looking at stays put while the text above it changes
+        const before = choice.getBoundingClientRect().top;
+        showOs(choice.value);
+        scrollBy({ top: choice.getBoundingClientRect().top - before, behavior: 'instant' });
+        try {
+          localStorage.setItem('rtg-os', choice.value);
+        } catch {}
+      });
+
+      // Section links: copy the full address, without moving the page.
+      const pageStatus = document.getElementById('page-status')!;
+      document.addEventListener('click', async (e) => {
+        const a = (e.target as HTMLElement)?.closest?.<HTMLAnchorElement>('[data-anchor]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !navigator.clipboard) return;
+        e.preventDefault();
+        history.replaceState(history.state, '', a.hash);
+        try {
+          await navigator.clipboard.writeText(a.href);
+        } catch {
+          location.hash = a.hash; // copying was refused: behave as a link
+          return;
+        }
+        a.classList.add('is-copied');
+        pageStatus.textContent = '';
+        setTimeout(() => (pageStatus.textContent = 'Link copied'), 50);
+        setTimeout(() => a.classList.remove('is-copied'), 1500);
       });
 
       // Tabs (delegated)
@@ -155,29 +224,21 @@ const {
       });
 
       // Hands-on demos (DemoShell): show the chosen state's code and output,
-      // and briefly mark every number that differs from the state before.
+      // and mark everything that differs from the state before.
       document.addEventListener('change', (e) => {
         const input = e.target as HTMLInputElement;
         if (!input?.matches?.('[data-demo-state]')) return;
         const demo = input.closest<HTMLElement>('[data-demo]');
         if (!demo) return;
-        const prev = demo.dataset.state;
-        const next = input.value;
-        const before = new Map<string, string>();
-        demo.querySelectorAll<HTMLElement>(`[data-when="${prev}"] [data-k]`).forEach((el) => {
-          before.set(el.dataset.k!, el.textContent ?? '');
-        });
+        const output = (id?: string) => demo.querySelector<HTMLElement>(`.demo__out [data-when="${id}"]`);
+        const prev = output(demo.dataset.state);
+        const next = output(input.value)!;
         demo.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => {
-          el.hidden = el.dataset.when !== next;
+          el.hidden = el.dataset.when !== input.value;
         });
-        demo.dataset.state = next;
-        demo.querySelectorAll<HTMLElement>(`[data-when="${next}"] [data-k]`).forEach((el) => {
-          el.classList.remove('is-changed');
-          if (before.has(el.dataset.k!) && before.get(el.dataset.k!) !== el.textContent) {
-            void el.offsetWidth; // restart the animation
-            el.classList.add('is-changed');
-          }
-        });
+        demo.dataset.state = input.value;
+        const status = demo.querySelector('[data-demo-status]');
+        if (status) status.textContent = describeChanges(markChanges(demo, prev, next));
       });
     </script>
   </body>
