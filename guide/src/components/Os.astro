@@ -1,0 +1,11 @@
+---
+/** Content for one operating system, shown according to the reader's choice
+ *  (OsSwitch). Without JavaScript everything shows, labelled. */
+interface Props {
+  for: 'windows' | 'macos' | 'linux' | 'windows macos';
+}
+const systems = Astro.props.for;
+const label = { windows: 'Windows', macos: 'macOS', linux: 'Linux', 'windows macos': 'Windows and macOS' }[systems];
+---
+
+<div class="os" data-os-for={systems}><p class="os__label">{label}</p><slot /></div>

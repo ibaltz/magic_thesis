@@ -1,5 +1,6 @@
 import Chapter from '../components/Chapter.astro';
 import Sub from '../components/Sub.astro';
+import Os from '../components/Os.astro';
 import Terminal from '../components/Terminal.astro';
 import ConsoleOut from '../components/ConsoleOut.astro';
 import DiffBlock from '../components/DiffBlock.astro';
@@ -29,11 +30,23 @@ Git has a reputation for being complicated because most tutorials are written fo
 
 You will do three things: **commit** (save a snapshot with a note), **push** (send it to GitHub), and now and then **look back**. All three are buttons in RStudio.
 
-<Sub n="11.1">Install Git and introduce yourself (once)</Sub>
+<Sub id="git-install" n="11.1">Install Git and introduce yourself (once)</Sub>
 
-- **Windows:** download Git from [git-scm.com](https://git-scm.com) and run the installer. It asks a lot of questions; the default answer is right for every one of them.
-- **macOS:** open the *Terminal* app and type `git --version`. If Git is missing, macOS offers to install it for you.
-- **Linux:** install the `git` package with your distribution's package manager.
+<Os for="windows">
+
+Download Git from [git-scm.com](https://git-scm.com) and run the installer. It asks a lot of questions; the default answer is right for every one of them.
+
+</Os>
+<Os for="macos">
+
+Open the *Terminal* app and type `git --version`. If Git is missing, macOS offers to install it for you.
+
+</Os>
+<Os for="linux">
+
+Install the `git` package with your distribution's package manager.
+
+</Os>
 
 Restart RStudio, then tell Git who you are. Every snapshot is labelled with this name and email. In RStudio's **Terminal** tab:
 
@@ -41,7 +54,7 @@ Restart RStudio, then tell Git who you are. Every snapshot is labelled with this
 git config --global user.email "you@university.edu"
 git config --global init.defaultBranch main`} />
 
-<Sub n="11.2">Create a GitHub account and connect RStudio (once)</Sub>
+<Sub id="git-github" n="11.2">Create a GitHub account and connect RStudio (once)</Sub>
 
 Create a free account at [github.com](https://github.com), using the same email address as above. Students can apply for the free Student Developer Pack, but you do not need it: private repositories are free for everyone. Your thesis will live in a **private** repository that nobody can see unless you invite them.
 
@@ -53,7 +66,7 @@ gitcreds::gitcreds_set()         # paste the token when asked`} />
 
 The first command opens a GitHub page that creates a *token*, a long password RStudio uses on your behalf. Keep the suggested settings, click **Generate token** at the bottom, and copy it. Then run the second command and paste the token when it asks. You do this once per computer.
 
-<Sub n="11.3">Turn your thesis into a repository</Sub>
+<Sub id="git-repository" n="11.3">Turn your thesis into a repository</Sub>
 
 With your thesis project open in RStudio, type the first line in the **Console** and press Enter. It starts the history of your folder. It asks two questions (whether to make a first snapshot, and whether to restart RStudio); answer yes to both.
 
@@ -67,7 +80,7 @@ From now on the Git tab is all you need.
 
 Before your first real snapshot, decide one thing: **is your data sensitive?** If it contains patient records, personal details or confidential company data, it must not go to GitHub. Add a line reading `data/` to the `.gitignore` file in your project, and back the data up through your university's approved storage instead. The starter's `.gitignore` already leaves out everything that can be rebuilt; [Appendix B](#apx-b) shows it in full. If your data is small and not sensitive, keeping it in Git is the simplest choice.
 
-<Sub n="11.4">The daily habit: commit and push</Sub>
+<Sub id="git-commit" n="11.4">The daily habit: commit and push</Sub>
 
 At every natural pause (the end of a writing session, a finished analysis step, the moment before you try something risky), save a snapshot:
 
@@ -96,13 +109,13 @@ a4f0e11 Start thesis from the Magic Thesis starter`} />
 
 Committing once a day when you are working, and pushing every time you commit, costs under a minute a day.
 
-<Sub n="11.5">Looking back and undoing</Sub>
+<Sub id="git-undo" n="11.5">Looking back and undoing</Sub>
 
 - **See the history:** click the clock icon in the Git tab. Click any snapshot to see what changed in it.
 - **Throw away changes you have not committed yet:** select the file in the Git tab, then choose **More → Revert**. The file goes back to its last snapshot.
 - **Bring back an older version of a file:** find the snapshot in the history, then use the terminal: `git checkout <snapshot-id> -- chapters/02-methods.qmd`. Commit afterwards to keep it.
 
-<Sub n="11.6">Milestones: marking the version you sent</Sub>
+<Sub id="git-milestones" n="11.6">Milestones: marking the version you sent</Sub>
 
 When you send a draft to your supervisor or submit to your committee, it helps to mark that exact snapshot with a name. This needs the terminal, and it is worth the two lines:
 

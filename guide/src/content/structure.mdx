@@ -11,13 +11,13 @@ import headTrials from '../generated/console/head-trials.txt?raw';
 
 Most of the trouble that makes a thesis hard to rebuild comes from scattered files: the data on a USB stick, a script in `Downloads`, the text on OneDrive, a figure you emailed to yourself. The remedy is simple: keep everything in one folder, organised the same way every time. The starter you downloaded already is that folder. This chapter explains why it is arranged the way it is, so you can keep it that way as it grows.
 
-<Sub n="5.1">The structure</Sub>
+<Sub id="structure-tree" n="5.1">The structure</Sub>
+
+The note beside each row says what it is for:
 
 <FileTree />
 
-<p class="note">hover a row: the notes explain what each part is for</p>
-
-<Sub n="5.2">The three rules that make it work</Sub>
+<Sub id="structure-rules" n="5.2">The three rules that make it work</Sub>
 
 **Rule 1: raw data is never edited.** The files in `data/raw/` are your original data, exactly as you received or recorded them. You never open them in Excel to "fix" something and save, and you never rename them. Every correction or exclusion happens in code, in `R/00-clean-data.R`, which writes its result to `data/processed/`. That way the script is also the record of what you changed and why, which is exactly what an examiner may ask about. The switches you used in the practice exercises live there for this reason.
 
@@ -38,7 +38,7 @@ head(d[, 1:4])`} />
 
 **Rule 3: anything made by code can be thrown away.** Everything in `data/processed/`, every rendered figure and table, and the finished thesis itself can be deleted and made again by rendering. A useful test: if deleting a file would worry you, it either belongs in `data/raw/` or should be produced by code.
 
-<Sub n="5.3">Optional: record your package versions with renv</Sub>
+<Sub id="structure-renv" n="5.3">Optional: record your package versions with renv</Sub>
 
 R packages are updated from time to time, and very occasionally an update changes a result. If you want to be able to rebuild your thesis with exactly the package versions you used, the `renv` package can record them. You do not need this on day one; it is worth setting up once your analysis has settled.
 

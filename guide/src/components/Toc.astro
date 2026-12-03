@@ -1,0 +1,163 @@
+---
+/** Chapter menu. A sidebar beside the chapters on wide screens; elsewhere, and
+ *  when the sidebar is hidden, a panel opened from the bar at the top. The
+ *  sections of the chapter being read are filled in from the page's headings. */
+import { chapters, appendices } from '../lib/chapters';
+import OsSwitch from './OsSwitch.astro';
+const entries = [...chapters, ...appendices];
+---
+
+<aside class="toc" id="toc">
+  <div class="toc__head">
+    <span class="toc__title" id="toc-title">Chapters</span>
+    <button type="button" class="toc__mode" data-toc-mode>hide</button>
+  </div>
+  <nav aria-labelledby="toc-title">
+    <ol class="toc__list">
+      {entries.map((c) => (
+        <li data-toc-chapter={c.id}>
+          <a href={`#${c.id}`} class="toc__link">
+            <span class:list={['toc__num', { 'toc__num--gold': c.gold }]}>{c.num}</span>
+            <span class="toc__text">{c.short}</span>
+            {c.progress && <span class="toc__done" data-progress={c.progress}></span>}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <OsSwitch name="toc" />
+</aside>
+
+<script>
+  const root = document.documentElement;
+  const toc = document.getElementById('toc')!;
+  const button = document.getElementById('toc-button')!;
+  const label = document.getElementById('toc-current')!;
+  const mode = toc.querySelector<HTMLButtonElement>('[data-toc-mode]')!;
+  const wide = matchMedia('(min-width: 1400px)');
+  const isRail = () => wide.matches && !root.classList.contains('toc-hidden');
+
+  // ---- sections of each chapter, from the page itself
+  const items = new Map<string, HTMLElement>();
+  const spots: { el: HTMLElement; chapter: string; sub?: HTMLAnchorElement }[] = [];
+  toc.querySelectorAll<HTMLElement>('[data-toc-chapter]').forEach((li) => {
+    const id = li.dataset.tocChapter!;
+    const section = document.getElementById(id);
+    if (!section) return;
+    items.set(id, li);
+    spots.push({ el: section, chapter: id });
+    const heads = section.querySelectorAll<HTMLElement>('h3[data-toc]');
+    if (!heads.length) return;
+    const list = document.createElement('ol');
+    list.className = 'toc__subs';
+    heads.forEach((h) => {
+      const a = document.createElement('a');
+      a.href = `#${h.dataset.toc}`;
+      a.className = 'toc__sub';
+      const copy = h.cloneNode(true) as HTMLElement;
+      const num = copy.querySelector('.subnum');
+      num?.after(' ');
+      a.textContent = copy.textContent!.trim();
+      const item = document.createElement('li');
+      item.append(a);
+      list.append(item);
+      spots.push({ el: h, chapter: id, sub: a });
+    });
+    li.append(list);
+  });
+
+  // ---- which chapter and section is being read
+  let chapterNow = '';
+  let subNow: HTMLAnchorElement | undefined;
+  let queued = false;
+  const track = () => {
+    queued = false;
+    let spot: (typeof spots)[number] | undefined;
+    for (const s of spots) {
+      if (s.el.getBoundingClientRect().top > 160) break;
+      spot = s;
+    }
+    const chapter = spot?.chapter ?? '';
+    if (chapter !== chapterNow) {
+      items.get(chapterNow)?.classList.remove('is-current');
+      items.get(chapterNow)?.querySelector('.toc__link')?.removeAttribute('aria-current');
+      chapterNow = chapter;
+      const li = items.get(chapter);
+      li?.classList.add('is-current');
+      li?.querySelector('.toc__link')?.setAttribute('aria-current', 'true');
+      label.textContent = li
+        ? `${li.querySelector('.toc__num')!.textContent} ${li.querySelector('.toc__text')!.textContent}`
+        : 'Chapters';
+      if (li && isRail()) keepInView(li);
+    }
+    if (spot?.sub !== subNow) {
+      subNow?.classList.remove('is-current');
+      subNow = spot?.sub;
+      subNow?.classList.add('is-current');
+      if (subNow && isRail()) keepInView(subNow);
+    }
+    if (root.classList.contains('toc-open')) place();
+  };
+  const keepInView = (el: HTMLElement) => {
+    const box = toc.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (r.top < box.top + 60) toc.scrollTop += r.top - box.top - 60;
+    else if (r.bottom > box.bottom - 60) toc.scrollTop += r.bottom - box.bottom + 60;
+  };
+  const queue = () => {
+    if (!queued) requestAnimationFrame(track);
+    queued = true;
+  };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  track();
+
+  // ---- panel on smaller screens
+  const place = () =>
+    toc.style.setProperty('--toc-top', `${document.querySelector('.nav')!.getBoundingClientRect().bottom}px`);
+  const setOpen = (open: boolean, refocus = true) => {
+    const was = root.classList.contains('toc-open');
+    root.classList.toggle('toc-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    if (open) {
+      place();
+      const li = items.get(chapterNow);
+      (li ?? toc).querySelector<HTMLElement>('.toc__link')?.focus({ preventScroll: true });
+      li?.scrollIntoView({ block: 'nearest' });
+    } else if (was && refocus) button.focus({ preventScroll: true });
+  };
+  button.addEventListener('click', () => setOpen(!root.classList.contains('toc-open')));
+  toc.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false, false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && root.classList.contains('toc-open')) setOpen(false);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target as Node;
+    if (root.classList.contains('toc-open') && !toc.contains(t) && !button.contains(t)) setOpen(false, false);
+  });
+  toc.addEventListener('focusout', (e) => {
+    const to = e.relatedTarget as Node | null;
+    if (root.classList.contains('toc-open') && to && !toc.contains(to) && !button.contains(to)) setOpen(false, false);
+  });
+
+  // ---- hide the sidebar, or bring it back
+  const refreshMode = () => (mode.textContent = root.classList.contains('toc-hidden') ? 'show as sidebar' : 'hide');
+  mode.addEventListener('click', () => {
+    const spot = [...spots].reverse().find((s) => s.el.getBoundingClientRect().top <= 160);
+    const y = spot?.el.getBoundingClientRect().top;
+    const hidden = root.classList.toggle('toc-hidden');
+    try {
+      localStorage.setItem('rtg-toc', hidden ? 'hidden' : 'shown');
+    } catch {}
+    setOpen(false, false);
+    refreshMode();
+    // the text reflows: stay at the section being read
+    if (spot && y !== undefined)
+      scrollBy({ top: spot.el.getBoundingClientRect().top - y, behavior: 'instant' });
+    (hidden ? button : mode).focus({ preventScroll: true });
+  });
+  wide.addEventListener('change', () => setOpen(false, false));
+  refreshMode();
+</script>

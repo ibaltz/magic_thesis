@@ -14,7 +14,7 @@ export const a = stats.all;
 
 The chapters so far made your *document* rebuild itself. This one is about the *analysis behind it*: keeping it fast, repeatable and easy to check. The starter already follows everything here, so read it as an explanation of why the files are arranged as they are.
 
-<Sub n="9.1">Separate slow analysis from fast writing</Sub>
+<Sub id="pipeline-slow-fast" n="9.1">Separate slow analysis from fast writing</Sub>
 
 Some analyses take minutes or even hours. You do not want that to happen every time you fix a typo in a chapter. So the work is split in two. **Scripts in `R/`**, numbered in the order they run (`00-clean-data.R`, `01-fit-models.R`), do the heavy work and save their results in `data/processed/`. **The chapters** only load those saved results and present them, which takes a moment.
 
@@ -26,13 +26,13 @@ fit <- readRDS(here("data", "processed", "fit_report.rds"))`} />
 
 You do not have to remember to run the scripts. `run-all.R` lists them in order, and every chapter in the starter begins with `ensure_pipeline()`, which checks whether the data or any script has changed since the results were saved. If something has, it runs `run-all.R` first; if not, it moves straight on. That is why, in the exercises, changing a switch and clicking Render was enough. When you add a script, add it to the list in `run-all.R`. If your analysis grows into many steps, the `targets` package does the same job on a larger scale, but there is no need to start there.
 
-<Sub n="9.2">Randomness: set the seed</Sub>
+<Sub id="pipeline-seed" n="9.2">Randomness: set the seed</Sub>
 
 Some methods involve randomness: bootstrapping, simulations, Bayesian models, anything that uses `sample()`. Run them twice and you get slightly different numbers, which would make your thesis change every time you render it. The fix is one line, `set.seed()` with any fixed number, at the top of each script that uses randomness. Here is the same bootstrap run twice with the same seed, giving identical results:
 
 <ConsoleOut title="R console · same seed, same universe" text={seedRuns} />
 
-<Sub n="9.3">Record the computational environment</Sub>
+<Sub id="pipeline-environment" n="9.3">Record the computational environment</Sub>
 
 The starter's last appendix contains a single chunk, `sessioninfo::session_info()`. It records the R version, the computer's operating system, and every package used, with its version. If a result ever changes after an update, this record (together with `renv.lock`, if you use renv) tells you, or anyone else, exactly what produced the original:
 
@@ -40,7 +40,7 @@ The starter's last appendix contains a single chunk, `sessioninfo::session_info(
 
 Some examination committees ask for exactly this, and it is reassuring to be able to point to it.
 
-<Sub n="9.4">The reproducibility drill</Sub>
+<Sub id="pipeline-drill" n="9.4">The reproducibility drill</Sub>
 
 <div class="steps">
   <div class="steps__card"><div class="steps__label">step 1</div><div class="steps__body">Copy your thesis folder to another computer, or to a new folder (with Git: clone it).</div></div>

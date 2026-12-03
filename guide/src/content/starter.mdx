@@ -1,4 +1,7 @@
 import Chapter from '../components/Chapter.astro';
+import Sub from '../components/Sub.astro';
+import Os from '../components/Os.astro';
+import OsSwitch from '../components/OsSwitch.astro';
 import Terminal from '../components/Terminal.astro';
 import Example from '../components/Example.astro';
 import OutPane from '../components/OutPane.astro';
@@ -11,23 +14,54 @@ export const thesis = base + 'thesis/';
 
 You do not have to build a thesis project from nothing. The starter is a complete, working thesis: a short analysis of a field trial, four chapters whose numbers come from that analysis, a bibliography, and everything needed to render it. Every example on this page was computed from exactly these files. You will open it, render it once to prove your setup works, and then gradually replace its contents with your own.
 
+<OsSwitch name="starter" bar={true} />
+
 <p><a class="btn btn--primary" href={zip} download>Download the starter (ZIP)</a></p>
+
+The file is tiny, well under 1 MB, so it arrives almost at once.
 
 No account, no Git and no command line are needed for any of the steps below.
 
-<h3>1. Unzip it somewhere sensible</h3>
+<Sub id="starter-unzip" n="3.1">Unzip it somewhere sensible</Sub>
 
-On Windows, right-click the downloaded file and choose **Extract All**. On a Mac, double-click it. You get a folder called `magic-thesis-starter`. Move it somewhere you will find again, such as your Documents folder, and rename it after your project if you like, for example `my-thesis`.
+<Os for="windows">
 
-Work in the extracted folder, not inside the ZIP file. Windows lets you look inside a ZIP without extracting it, but RStudio cannot save anything there.
+Right-click the downloaded file and choose **Extract All**. Then work in the extracted folder, not inside the ZIP file: Windows lets you look inside a ZIP without extracting it, but RStudio cannot save anything there.
 
-<h3>2. Open it as a project</h3>
+</Os>
+<Os for="macos">
+
+Double-click the downloaded file. Safari may already have unzipped it for you, in which case the folder is in *Downloads*.
+
+</Os>
+<Os for="linux">
+
+Right-click the downloaded file and choose **Extract Here**, or type `unzip magic-thesis-starter.zip` in a terminal.
+
+</Os>
+
+You get a folder called `magic-thesis-starter`. Move it somewhere you will find again, such as your Documents folder, and rename it after your project if you like, for example `my-thesis`.
+
+<Sub id="starter-open" n="3.2">Open it as a project</Sub>
 
 Inside the folder, double-click **`thesis.Rproj`**. RStudio opens with the thesis folder in its **Files** pane (bottom right). From now on, always open your thesis this way: it makes RStudio work from the right folder, so every file path in the project just works.
 
-<h3>3. Install what it needs</h3>
+<Sub id="starter-setup" n="3.3">Install what it needs</Sub>
 
-In the Files pane, click **`setup.R`** to open it, then click **Source** at the top right of the editor. It installs the R packages the thesis uses (this can take a few minutes the first time) and finishes with a short checklist:
+In the Files pane, click **`setup.R`** to open it, then click **Source** at the top right of the editor. It installs the R packages the thesis uses and finishes with a short checklist.
+
+<Os for="windows macos">
+
+The first time, this downloads about 60 MB (some 55 small packages) and usually takes a few minutes. Package names scroll past in the Console while it works.
+
+</Os>
+<Os for="linux">
+
+On Linux, R usually builds its packages from source, so the first time can take much longer than on Windows or a Mac. Compiler messages scroll past in the Console while it works. If a package stops because a system library is missing, the message names the library to install.
+
+</Os>
+
+It is finished when the `>` prompt comes back in the Console, under this checklist:
 
 <Example>
   <div slot="source">
@@ -51,18 +85,18 @@ In the Files pane, click **`setup.R`** to open it, then click **Source** at the 
 
 If a line shows ✗ instead, the line under it says what to do. Fix that, then click **Source** again; it is safe to run as often as you like.
 
-<h3>4. Render it before you change anything</h3>
+<Sub id="starter-render" n="3.4">Render it before you change anything</Sub>
 
 Open **`chapters/03-results.qmd`** and click **Render** at the top of the editor. The analysis runs first, automatically, and then the finished chapter appears in RStudio's **Viewer** pane, with its paragraph of statistics, a figure and a table. It should match <a href={thesis}>the online copy of the thesis</a>.
 
-To build the whole thesis at once, type this in the **Terminal** tab and open `_book/index.html` afterwards. The second line makes the Word version. A PDF version needs TinyTeX from the installation chapter, and is made with `quarto render --to pdf`.
+To build the whole thesis at once, type this in the **Terminal** tab and open `_book/index.html` afterwards. The second line makes the Word version. A PDF version needs TinyTeX from [the installation chapter](#install-quarto), and is made with `quarto render --to pdf`.
 
 <Terminal title="terminal" code={`quarto render --to html
 quarto render --to docx`} />
 
 If this worked, your computer is fully set up. That is worth knowing: from here on, anything that goes wrong is caused by a change you made, which makes it much easier to find and undo.
 
-<h3>5. Make it yours, one piece at a time</h3>
+<Sub id="starter-own" n="3.5">Make it yours, one piece at a time</Sub>
 
 Before you replace anything, try the [practice exercises](#practice) that come next. They take a few minutes each and show you how the starter behaves. Then, at your own pace:
 

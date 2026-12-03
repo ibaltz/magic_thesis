@@ -1,7 +1,9 @@
 import Chapter from '../components/Chapter.astro';
 import Exercise from '../components/Exercise.astro';
+import Keys from '../components/Keys.astro';
 import Terminal from '../components/Terminal.astro';
 import stats from '../generated/stats.json';
+import { figureAlt } from '../lib/figures';
 import TryEditor from '../components/TryEditor.astro';
 import PaperPage from '../components/PaperPage.astro';
 import FigureOut from '../components/FigureOut.astro';
@@ -22,15 +24,15 @@ export const ex1States = [
   { id: 'both', s: stats.both, fig: figBoth },
 ];
 export const ex2States = [
-  { id: 't', value: String(stats.all.mean_yield) },
-  { id: '2dp', value: String(stats.all.mean_yield_2dp) },
-  { id: 'kg', value: String(stats.all.mean_yield_kg) },
+  { id: 't', value: String(stats.all.mean_yield), unit: 't/ha' },
+  { id: '2dp', value: String(stats.all.mean_yield_2dp), unit: 't/ha' },
+  { id: 'kg', value: String(stats.all.mean_yield_kg), unit: 'kg/ha' },
 ];
 export const figCaption = 'Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals.';
 
 <Chapter id="practice" num="04" kicker="// chapter 04" title="Try it on your own thesis">
 
-The demos on this page let you flip a switch and watch the thesis change. These four exercises let you do the same thing for real, on your own computer, in the starter thesis you downloaded. Each one takes a few minutes. You change one or two lines, click **Render**, and compare what you see with what is described here. Then you put it back.
+The demos on this page let you flip a switch and watch the thesis change. These four exercises let you do the same thing for real, on your own computer, in the starter thesis you downloaded. Each one takes a few minutes. You change one or two lines, click **Render**, and compare what you see with what is described here. Then you put it back. If you are not at the computer with RStudio on it, each exercise also has an editor you can use right here, below its steps.
 
 Before you start, open the starter by double-clicking `thesis.Rproj`, and make sure `setup.R` has run once and shown only ✓ marks. If you have not done that yet, the [starter chapter](#starter) walks you through it.
 
@@ -41,7 +43,7 @@ Before you start, open the starter by double-clicking `thesis.Rproj`, and make s
 <Terminal title="R/00-clean-data.R" code={`exclude_waterlogged <- TRUE   # TRUE drops the two storm-damaged plots
 fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`} />
 
-2. Save the file (**Ctrl+S**, or **Cmd+S** on a Mac).
+2. Save the file (<Keys k="S" />).
 3. Open `chapters/03-results.qmd` and click **Render**. The analysis runs again first, because the data script changed, and then the chapter appears in the Viewer.
 4. Clicking **Render** rebuilds the chapter you are looking at. To see the Methods chapter change as well, open `chapters/02-methods.qmd` and click **Render** there too, or rebuild every chapter at once by typing `quarto render --to html` in the **Terminal** tab.
 
@@ -51,7 +53,7 @@ fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`}>
     <div data-out={id} hidden={id !== 'all'}>
       <PaperPage inPane={true} header="3 · Results">
         <ResultsParagraph s={s} />
-        <FigureOut svg={fig} label="Figure 3.1" caption={figCaption} />
+        <FigureOut svg={fig} alt={figureAlt(s)} label="Figure 3.1" caption={figCaption} />
       </PaperPage>
     </div>
   ))}
@@ -93,10 +95,10 @@ fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`}>
 
 <TryEditor id="ex2" kind="format" file="chapters/03-results.qmd" initial="t" code={`Mean grain yield across the plots analysed was
 \`{r} round(mean(trials$yield), 1)\` t/ha`}>
-  {ex2States.map(({ id, value }) => (
+  {ex2States.map(({ id, value, unit }) => (
     <div data-out={id} hidden={id !== 't'}>
       <PaperPage inPane={true} header="3 · Results">
-        <p>Mean grain yield across the plots analysed was <span class="inline-stat" data-k="mean">{value}</span> <span data-try-unit>t/ha</span> …</p>
+        <p>Mean grain yield across the plots analysed was <span class="inline-stat" data-k="mean">{value}</span> <span data-try-unit>{unit}</span> …</p>
       </PaperPage>
     </div>
   ))}
@@ -122,7 +124,7 @@ fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`}>
 
 <Terminal title="R/functions.R" code={`ACCENT <- "#0f766e"`} />
 
-2. Change the colour code to a burnt orange:
+2. Change the colour code to a burnt orange, or to any other six-digit code you like:
 
 <Terminal title="R/functions.R" code={`ACCENT <- "#9a3412"`} />
 
@@ -133,18 +135,18 @@ fertilised_only     <- FALSE  # TRUE analyses only plots that got nitrogen`}>
 ACCENT <- "#0f766e"`}>
   <div data-out="teal">
     <PaperPage inPane={true} header="3 · Results">
-      <FigureOut svg={figAll} label="Figure 3.1" caption={figCaption} />
+      <FigureOut svg={figAll} alt={`${figureAlt(stats.all)} Drawn in teal.`} label="Figure 3.1" caption={figCaption} />
     </PaperPage>
   </div>
   <div data-out="rust" hidden>
     <PaperPage inPane={true} header="3 · Results">
-      <FigureOut svg={figRust} label="Figure 3.1" caption={figCaption} />
+      <FigureOut svg={figRust} alt={`${figureAlt(stats.all)} Drawn in burnt orange.`} label="Figure 3.1" caption={figCaption} />
     </PaperPage>
   </div>
 </TryEditor>
 
 <Fragment slot="expect">
-<p>In Figure 3.1, the treatment means, their error bars and the dashed line are now burnt orange. Every figure that uses <code>ACCENT</code> would change the same way, however many your thesis has.</p>
+<p>In Figure 3.1, the treatment means, their error bars and the dashed line are now burnt orange (or the colour you chose). Every figure that uses <code>ACCENT</code> would change the same way, however many your thesis has.</p>
 </Fragment>
 
 <Fragment slot="undo">

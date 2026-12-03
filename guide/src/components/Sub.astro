@@ -1,9 +1,12 @@
 ---
-/** Numbered sub-heading, e.g. <Sub n="2.1">R and an editor</Sub> */
+/** Sub-heading with its own address, e.g. <Sub id="install-r" n="2.1">R</Sub>.
+ *  The id is part of links people share, so keep it when rewording. */
+import Anchor from './Anchor.astro';
 interface Props {
+  id: string;
   n?: string;
 }
-const { n } = Astro.props;
+const { id, n } = Astro.props;
 ---
 
-<h3>{n && <span class="subnum">{n}</span>}<slot /></h3>
+<div class="hd"><h3 id={id} data-toc={id}>{n && <span class="subnum">{n}</span>}<slot /></h3><Anchor id={id} labelledby={id} /></div>

@@ -6,6 +6,7 @@
  *  pipeline's generated files. Nothing here is typed by hand.
  */
 import stats from '../generated/stats.json';
+import { figureAlt } from '../lib/figures';
 import figAll from '../generated/figures/fig-yield.svg?raw';
 import figClean from '../generated/figures/fig-yield-clean.svg?raw';
 import figFert from '../generated/figures/fig-yield-fertilised.svg?raw';
@@ -55,7 +56,7 @@ const authoritative = stats.provenance?.authoritative;
         <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
         <ResultsParagraph s={s} />
         {figure && (
-          <FigureOut svg={fig} label="Figure 3.1" caption="Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals." />
+          <FigureOut svg={fig} alt={figureAlt(s)} label="Figure 3.1" caption="Grain yield by nitrogen rate. Small points are individual plots; filled points are treatment means with their 95% confidence intervals." />
         )}
         {table && (
           <ResultTable html={tbl} label="Table 3.1" caption="Analysis of variance for grain yield." />
@@ -64,13 +65,15 @@ const authoritative = stats.provenance?.authoritative;
     </div>
   ))}
 
-  <Fragment slot="foot">
-    <p class="demo__note">
-      Watch the degrees of freedom as well as the F statistic. Leaving out the
+  <Fragment slot="lead">
+    <p class="demo__hint">
+      <strong>What to watch:</strong> the degrees of freedom as well as the F statistic. Leaving out the
       unfertilised plots removes a whole nitrogen rate, so the treatment has one
       degree of freedom fewer. Typed by hand, that is exactly the kind of number
       that stays wrong.
     </p>
+  </Fragment>
+  <Fragment slot="foot">
     <span class="provenance">
       {authoritative
         ? <Fragment><span class="ok">●</span> every number above was computed by R from the raw data</Fragment>

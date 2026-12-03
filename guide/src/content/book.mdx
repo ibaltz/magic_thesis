@@ -9,13 +9,15 @@ import WordDoc from '../components/WordDoc.astro';
 import PdfFrame from '../components/PdfFrame.astro';
 import BrowserFrame from '../components/BrowserFrame.astro';
 import FigureOut from '../components/FigureOut.astro';
+import stats from '../generated/stats.json';
+import { figureAlt } from '../lib/figures';
 import figYield from '../generated/figures/fig-yield.svg?raw';
 
 <Chapter id="book" num="07" kicker="// chapter 07" title="Your thesis as a Quarto book">
 
 A thesis is too long to keep in one file, so each chapter gets its own. Quarto's **book** format then joins the chapter files into one document, with a table of contents, consistent numbering of chapters, figures and tables, and a single bibliography at the end. The [starter thesis](#starter) is already set up as a book, so you do not need to create one. If you ever want a blank one, RStudio makes it for you: *File → New Project → New Directory → Quarto Book*.
 
-<Sub n="7.2">`_quarto.yml`: the control panel</Sub>
+<Sub id="book-yml" n="7.2">`_quarto.yml`: the control panel</Sub>
 
 One file, `_quarto.yml`, controls the whole thesis: its title and author, the order of the chapters, and the formats it is produced in. To add a chapter, you create the file and add one line to the list. Here are the essential parts; a complete, annotated version is in [Appendix C](#apx-c):
 
@@ -63,30 +65,30 @@ Because the formats are declared once, the same chapter files produce every vers
       <div class="paper__meta"><span>3 · Results</span><span>47</span></div>
       <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
       <p>Grain yield increased with nitrogen rate up to 150 kg/ha (Figure&nbsp;3.2), consistent with Van Keulen (1986).</p>
-      <FigureOut svg={figYield} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
+      <FigureOut svg={figYield} alt={figureAlt(stats.all)} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
     </PdfFrame>
   </div>
   <div slot="panel-1">
     <WordDoc title="_book/Thesis.docx · Word" comments={[]}>
       <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
       <p>Grain yield increased with nitrogen rate up to 150 kg/ha (Figure&nbsp;3.2), consistent with Van Keulen (1986).</p>
-      <FigureOut svg={figYield} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
+      <FigureOut svg={figYield} alt={figureAlt(stats.all)} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
     </WordDoc>
   </div>
   <div slot="panel-2">
     <BrowserFrame url="localhost:4200/chapters/03-results.html">
       <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
       <p>Grain yield increased with nitrogen rate up to 150 kg/ha (Figure&nbsp;3.2), consistent with Van Keulen (1986).</p>
-      <FigureOut svg={figYield} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
+      <FigureOut svg={figYield} alt={figureAlt(stats.all)} label="Figure 3.2" caption="Grain yield response to nitrogen rate." />
     </BrowserFrame>
   </div>
 </Tabs>
 
-<Sub n="7.3">Rendering</Sub>
+<Sub id="book-rendering" n="7.3">Rendering</Sub>
 
 Clicking **Render** in RStudio builds the chapter you are looking at. Typing `quarto render --to html` in the Terminal builds the whole thesis as a web page; `--to docx` makes the Word version and `--to pdf` the PDF, which needs TinyTeX. Plain `quarto render` builds every format in `_quarto.yml` at once, so it needs TinyTeX too. When you are writing for a long stretch, `quarto preview` is pleasant: it opens a live preview that refreshes each time you save, so you can keep the text on one side of the screen and the finished thesis on the other.
 
-<Sub n="7.4">University formatting requirements</Sub>
+<Sub id="book-formatting" n="7.4">University formatting requirements</Sub>
 
 - **Look for an existing template first.** Search for "quarto thesis template" and the name of your university. Many universities already have one, and installing it is a single command, `quarto use template` followed by the template's address.
 - **Otherwise, adjust `_quarto.yml`.** Margins, font size, line spacing and paper size are each one setting (`geometry`, `fontsize`, `linestretch`, `papersize`), which covers most universities' requirements.

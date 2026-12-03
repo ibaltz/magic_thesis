@@ -1,0 +1,9 @@
+---
+/** A keyboard shortcut in the reader's own system: <Keys k="S" />. */
+interface Props {
+  k: string;
+}
+const { k } = Astro.props;
+---
+
+<span data-os-for="windows linux"><kbd>Ctrl+{k}</kbd></span><span class="os__both"> (on a Mac, </span><span data-os-for="macos"><kbd>Cmd+{k}</kbd></span><span class="os__both">)</span>

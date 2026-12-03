@@ -97,12 +97,14 @@ const linesFor = (code: string) => {
       </div>
       <p class="demo__hint">
         Pick a version above. The highlighted lines are the only edit; everything
-        on the right is rebuilt from them.
+        in the output is rebuilt from them.
       </p>
+      <slot name="lead" />
+      <p class="demo__status" role="status" data-demo-status></p>
     </div>
 
     <div class="demo__out">
-      <div class="outpane" aria-live="polite">
+      <div class="outpane">
         <div class="outpane__bar">{outputLabel}</div>
         <div class="outpane__body"><slot /></div>
       </div>

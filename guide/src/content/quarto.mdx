@@ -8,6 +8,7 @@ import FigureOut from '../components/FigureOut.astro';
 import ResultTable from '../components/ResultTable.astro';
 import Tabs from '../components/Tabs.astro';
 import stats from '../generated/stats.json';
+import { figureAlt } from '../lib/figures';
 import figYield from '../generated/figures/fig-yield.svg?raw';
 import tblAnova from '../generated/tables/tbl-anova.html?raw';
 import tblAnovaGt from '../generated/tables/tbl-anova-gt.html?raw';
@@ -20,9 +21,9 @@ import RenumberDemo from '../components/RenumberDemo.astro';
 
 Each chapter of your thesis is a Quarto file, with the extension `.qmd`. It is plain text, and it mixes three things: a short header with settings at the top, your writing, and small pieces of R code. When you click **Render**, Quarto runs the code and puts its results (numbers, figures, tables) into the text, then produces the finished document. This chapter shows each ingredient with what it turns into.
 
-<Sub n="6.1">Anatomy of a `.qmd`</Sub>
+<Sub id="quarto-anatomy" n="6.1">Anatomy of a `.qmd`</Sub>
 
-On the left is a complete, working chapter file. On the right is what rendering makes of it. Notice that the figure is not an image file you inserted: it is *drawn from the data* every time the chapter is rendered.
+On the left is a complete, working chapter file. On the right is what rendering makes of it. Notice that the figure is not an image file you inserted: it is *drawn from the data* every time the chapter is rendered. The reference to it in the text is a link Quarto made by itself; click it to jump to the figure, as a reader of your thesis would.
 
 <Example>
   <div slot="source">
@@ -48,8 +49,8 @@ ggplot(trials, aes(n_rate, yield)) +
   <OutPane slot="output" label="quarto render → _book/Thesis.pdf">
     <PaperPage inPane={true} header="3 · Results" page="47">
       <h2><span class="secnum">3.1</span>Yield response to nitrogen</h2>
-      <p>Grain yield increased with nitrogen rate up to 150 kg/ha (<a class="xref" href="#quarto">Figure&nbsp;3.1</a>), consistent with Van Keulen (1986).</p>
-      <FigureOut svg={figYield} label="Figure 3.1" caption="Grain yield by nitrogen rate. Treatment means with 95% confidence intervals." />
+      <p>Grain yield increased with nitrogen rate up to 150 kg/ha (<a class="xref" href="#preview-fig-yield">Figure&nbsp;3.1</a>), consistent with Van Keulen (1986).</p>
+      <FigureOut id="preview-fig-yield" svg={figYield} alt={figureAlt(stats.all)} label="Figure 3.1" caption="Grain yield by nitrogen rate. Treatment means with 95% confidence intervals." />
     </PaperPage>
   </OutPane>
 </Example>
@@ -60,7 +61,7 @@ The figure's appearance lives in code too. Every figure in the starter takes its
 
 <StyleDemo id="style" exercise={{ href: '#ex3', label: 'Try it on your own thesis: Exercise 3' }} />
 
-<Sub n="6.2">Markdown in 90 seconds</Sub>
+<Sub id="quarto-markdown" n="6.2">Markdown in 90 seconds</Sub>
 
 <Example>
   <div slot="source">
@@ -96,16 +97,20 @@ Yield was analysed as a block design (@eq-model).`} />
   <OutPane slot="output" label="rendered: numbered and cross-referenced">
     <PaperPage inPane={true}>
 
+<div id="preview-eq-model">
+
 $$
 Y_{ij} = \mu + \beta_i + \tau_j + \varepsilon_{ij} \tag{1}
 $$
 
-      <p>Yield was analysed as a block design (<a class="xref" href="#quarto">Equation&nbsp;1</a>).</p>
+</div>
+
+      <p>Yield was analysed as a block design (<a class="xref" href="#preview-eq-model">Equation&nbsp;1</a>).</p>
     </PaperPage>
   </OutPane>
 </Example>
 
-<Sub n="6.3">Code chunks and their options</Sub>
+<Sub id="quarto-chunks" n="6.3">Code chunks and their options</Sub>
 
 <Terminal title="chunk options" code={`#| label: fig-yield         # unique name; fig- / tbl- prefix enables cross-refs
 #| fig-cap: "Caption text"  # figure caption
@@ -115,7 +120,7 @@ $$
 
 Each option is a line starting with `#|` at the top of a chunk. Settings you want everywhere, such as `echo: false` (readers of a thesis want results, not code), are set once for the whole thesis in `_quarto.yml`, as [Chapter 7](#book) shows.
 
-<Sub n="6.4">Inline code: the end of copy-pasted numbers</Sub>
+<Sub id="quarto-inline" n="6.4">Inline code: the end of copy-pasted numbers</Sub>
 
 This is the most valuable feature in the whole workflow. Instead of typing a number into a sentence, you write a tiny piece of R code in its place, between backticks. When the chapter is rendered, the code is replaced by its result:
 
@@ -136,7 +141,7 @@ The code between the backticks also decides *how* the number is reported. Pick a
 
 <FormatDemo id="format" exercise={{ href: '#ex2', label: 'Try it on your own thesis: Exercise 2' }} />
 
-<Sub n="6.5">Cross-references</Sub>
+<Sub id="quarto-crossrefs" n="6.5">Cross-references</Sub>
 
 <table class="spec-table">
   <thead>
@@ -156,7 +161,7 @@ Here is what that means in practice. Insert a new figure before an existing one,
 
 <RenumberDemo id="renumber" exercise={{ href: '#ex4', label: 'Try it on your own thesis: Exercise 4' }} />
 
-<Sub n="6.6">Tables that update themselves</Sub>
+<Sub id="quarto-tables" n="6.6">Tables that update themselves</Sub>
 
 Results tables should never be typed either. Generate them from the fitted model, and they update with everything else. There are three common ways, from simple to elaborate, and all of them work in PDF and Word:
 

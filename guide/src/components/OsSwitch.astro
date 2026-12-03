@@ -1,0 +1,26 @@
+---
+/** Windows / macOS / Linux. Every switch on the page is kept in step, and the
+ *  choice is remembered. Needs JavaScript; hidden without it. */
+interface Props {
+  name: string; // unique per page
+  bar?: boolean; // stays in view while its chapter scrolls
+}
+const { name, bar = false } = Astro.props;
+const systems = [
+  { id: 'windows', label: 'Windows' },
+  { id: 'macos', label: 'macOS' },
+  { id: 'linux', label: 'Linux' },
+];
+---
+
+<div class:list={['osswitch', { 'osswitch--bar': bar }]}>
+  <fieldset class="demo__picker">
+    <legend class="demo__legend">Your computer</legend>
+    {systems.map((s) => (
+      <label class="demo__opt">
+        <input type="radio" name={`os-${name}`} value={s.id} autocomplete="off" data-os-choice />
+        <span>{s.label}</span>
+      </label>
+    ))}
+  </fieldset>
+</div>

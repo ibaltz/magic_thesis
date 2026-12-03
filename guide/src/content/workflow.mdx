@@ -21,13 +21,13 @@ This chapter puts the pieces together into a routine for an ordinary working day
   </div>
 </div>
 
-<Sub n="12.1">Starting a session (2 minutes)</Sub>
+<Sub id="workflow-start" n="12.1">Starting a session (2 minutes)</Sub>
 
 - Open your thesis by double-clicking `thesis.Rproj`, so RStudio works from the right folder.
 - If you use Git and work on more than one computer, click **Pull** (the blue down arrow) in the Git tab to fetch yesterday's work. On a single computer, skip this.
 - Optionally, type `quarto preview` in the Terminal. It keeps a live preview open and refreshes it every time you save, which is pleasant when you are writing a lot.
 
-<Sub n="12.2">During the session</Sub>
+<Sub id="workflow-session" n="12.2">During the session</Sub>
 
 - Write in the `.qmd` files and render whenever you want to see the result.
 - Need a new reference? Save it from your browser with the Zotero button. It appears in `references.bib` by itself, and typing `@` in your text lets you pick it.
@@ -35,7 +35,7 @@ This chapter puts the pieces together into a routine for an ordinary working day
 - Adding a slow analysis step? Put it in a numbered script in `R/`, save its result to `data/processed/`, and add the script to `run-all.R`.
 - About to try something risky? If you use Git, commit first: you can always come back to that snapshot.
 
-<Sub n="12.3">Ending a session (1 minute)</Sub>
+<Sub id="workflow-end" n="12.3">Ending a session (1 minute)</Sub>
 
 Render once more to make sure everything still builds. If you use Git, commit your changes with a short message and push them, as described in [the Git chapter](#git):
 
@@ -45,7 +45,7 @@ git push`} />
 
 Then close the laptop. Your text, code, data, references and (with Git) their whole history are in one folder that rebuilds itself whenever you need it.
 
-<Sub n="12.4">Milestone checklist (drafts, submission)</Sub>
+<Sub id="workflow-milestones" n="12.4">Milestone checklist (drafts, submission)</Sub>
 
 <Checklist
   prefix="m"
@@ -62,7 +62,7 @@ Then close the laptop. Your text, code, data, references and (with Git) their wh
   ]}
 />
 
-<Sub n="12.5">When things break: the five-minute first-aid</Sub>
+<Sub id="workflow-first-aid" n="12.5">When things break: the five-minute first-aid</Sub>
 
 Sooner or later a render will fail. That is normal, and almost always quick to fix. Each tab below shows a real error message, exactly as your screen will show it, with the fix underneath.
 
