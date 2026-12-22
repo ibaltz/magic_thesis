@@ -118,6 +118,9 @@ jobs:
         env:
           # serve under /<repo>/ on project Pages
           BASE_PATH: /${{ github.event.repository.name }}
+          # Cloudflare Web Analytics site token: a repository variable, not a
+          # secret, since it is public in the page. Unset means no beacon.
+          PUBLIC_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
         run: |
           npm ci
           npm test
@@ -131,6 +134,26 @@ jobs:
         with:
           name: demo-thesis-book
           path: guide/dist/thesis
+
+      - name: Count visits to the demo thesis too
+        # Added to the published copy only, never to thesis-template/, so
+        # theses built from the template do not report to this site's analytics.
+        if: vars.CF_BEACON_TOKEN != ''
+        env:
+          CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, pathlib
+          token = json.dumps({"token": os.environ["CF_BEACON_TOKEN"]})
+          tag = ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+                 f"data-cf-beacon='{token}'></script>")
+          pages = list(pathlib.Path("guide/dist/thesis").rglob("*.html"))
+          for p in pages:
+              html = p.read_text(encoding="utf-8")
+              if "</head>" in html and "cloudflareinsights" not in html:
+                  p.write_text(html.replace("</head>", tag + "</head>", 1), encoding="utf-8")
+          print(f"beacon added to {len(pages)} pages")
+          EOF
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'

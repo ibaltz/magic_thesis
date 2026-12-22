@@ -11,6 +11,10 @@ const {
   description =
     'A complete, battle-tested workflow for a reproducible MSc or PhD thesis, with every figure, table, and statistic regenerated from raw data with a single command.',
 } = Astro.props;
+// Cloudflare Web Analytics: cookieless visit counts. The token is public (it
+// ships in the page) and is set in CI from the repository variable
+// CF_BEACON_TOKEN. Without it, as in local builds, no beacon is emitted.
+const cfBeacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 
 <!doctype html>
@@ -41,6 +45,14 @@ const {
         if (get('rtg-toc') === 'hidden') root.classList.add('toc-hidden');
       })();
     </script>
+    {cfBeacon && (
+      <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfBeacon })}
+      ></script>
+    )}
   </head>
   <body>
     <div class="progress" id="progress" aria-hidden="true"></div>
